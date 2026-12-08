@@ -12,7 +12,7 @@ Generated 2026-12-08 from the app's data files by `tests/coverage_report.js`.
 | Measure | Count | Notes |
 |---|---|---|
 | Specification statements | 66 | Every numbered statement in topics 1-6 of the specification. Checked against the PDF numbering. |
-| Statements taught (in at least one lesson) | 66 / 66 | 65 lessons in 14 units, including the 20 "Coding from zero" starter lessons. |
+| Statements taught (in at least one lesson) | 66 / 66 | 71 lessons in 15 units, including the 20 "Coding from zero" starter lessons. |
 | Coding from zero (beginner track) | 20 lessons, 128 steps | For someone who has never programmed: 37 read, 19 run, 23 predict, 16 mcq, 12 fill, 21 code. Every example, predicted output, gap answer and solution is run in CPython, and every lesson is walked through in the browser with the reference answers. Answers here do not count towards statement mastery. |
 | Statements with exercises (2 or more) | 66 / 66 | Smallest number of exercises on one statement: 2. |
 | Statements mastered | per learner | Mastery is earned by the learner in the app, never pre-set. At first launch it is 0 / 66. |
@@ -29,7 +29,7 @@ Generated 2026-12-08 from the app's data files by `tests/coverage_report.js`.
 - Python answers run in CPython (solutions pass tests, predicted outputs match real output): checked 187 python items, 0 problems
 - Question generators fuzzed 400 times each with independent re-checks: generators used by content: 27 defined: 33 OK
 - Spaced-repetition and mastery rules (simulated learners): engine checks passed
-- Browser tests at iPhone 13 and 1366x860 desktop sizes (Chromium): 0 failures of 80
+- Browser tests at iPhone 13 and 1366x860 desktop sizes (Chromium): 0 failures of 79
 - Every starter lesson walked through in the browser with the reference answers: walked 20 starter lessons: 72 graded steps, 19 run steps, 0 problems
 
 ## What is outstanding or not claimed
@@ -63,15 +63,15 @@ Generated 2026-12-08 from the app's data files by `tests/coverage_report.js`.
 
 | Statement | Papers | Kind | Lessons (S = starter) | Exercises | Lab | Seen in P1 papers | Seen in P2 papers |
 |---|---|---|---|---|---|---|---|
-| 1.1.1 Decomposition and abstraction | P1 | theory | 27 | 9 (3 mcq, 6 write) | 0 | 3/4 | 0/4 |
-| 1.1.2 Why use subprograms? | P1 | theory | 24 | 5 (2 write, 2 mcq, 1 ans) | 0 | 1/4 | 0/4 |
-| 1.2.1 Following and writing algorithms | P1 | both | S19, 9 | 17 (5 mcq, 5 write, 5 predict, 2 code) | 1 | 3/4 | 0/4 |
-| 1.2.2 Variables, constants and data structures in algorithms | P1 | both | 19 | 8 (2 predict, 4 write, 2 mcq) | 0 | 3/4 | 0/4 |
-| 1.2.3 Arithmetic, relational and logical operators | P1 | both | 3 | 6 (2 predict, 4 mcq) | 0 | 1/4 | 0/4 |
+| 1.1.1 Decomposition and abstraction | P1 | theory | 27, 46 | 9 (3 mcq, 6 write) | 0 | 3/4 | 0/4 |
+| 1.1.2 Why use subprograms? | P1 | theory | 24, 46 | 5 (2 write, 2 mcq, 1 ans) | 0 | 1/4 | 0/4 |
+| 1.2.1 Following and writing algorithms | P1 | both | S19, 9, 47 | 17 (5 mcq, 5 write, 5 predict, 2 code) | 1 | 3/4 | 0/4 |
+| 1.2.2 Variables, constants and data structures in algorithms | P1 | both | 19, 48 | 8 (2 predict, 4 write, 2 mcq) | 0 | 3/4 | 0/4 |
+| 1.2.3 Arithmetic, relational and logical operators | P1 | both | 3, 49 | 6 (2 predict, 4 mcq) | 0 | 1/4 | 0/4 |
 | 1.2.4 Output and trace tables | P1 | both | S11, S18, 11 | 9 (5 predict, 3 gen, 1 write) | 0 | 3/4 | 0/4 |
-| 1.2.5 Errors: syntax, logic, runtime | P1 | both | S2, S18, 14 | 10 (5 mcq, 2 write, 3 bug) | 0 | 2/4 | 0/4 |
+| 1.2.5 Errors: syntax, logic, runtime | P1 | both | S2, S18, 14, 50 | 10 (5 mcq, 2 write, 3 bug) | 0 | 2/4 | 0/4 |
 | 1.2.6 Standard algorithms: sorts and searches | P1 | theory | 34 | 11 (2 mcq, 2 ans, 2 gen, 2 write, 3 code) | 4 | 4/4 | 0/4 |
-| 1.2.7 Fitness for purpose and efficiency | P1 | both | 15 | 8 (3 write, 5 mcq) | 0 | 2/4 | 0/4 |
+| 1.2.7 Fitness for purpose and efficiency | P1 | both | 15, 51 | 8 (3 write, 5 mcq) | 0 | 2/4 | 0/4 |
 | 1.3.1 Truth tables | P1 | theory | 7 | 7 (3 gen, 2 mcq, 1 code, 1 write) | 0 | 2/4 | 0/4 |
 | 2.1.1 Why computers use binary | P1 | theory | 4 | 4 (2 mcq, 1 ans, 1 write) | 0 | 0/4 | 0/4 |
 | 2.1.2 Unsigned and two's complement integers | P1 | theory | 22 | 3 (2 gen, 1 mcq) | 1 | 3/4 | 0/4 |

@@ -56,18 +56,19 @@ window.STORE.S.settings.skipZero = false;
 check('starter answers do not change specification mastery', (() => { const m = E.build([ev(0, 'Z03', 1, 'lesson', { k: 'zero:Z03:4' })]); return Object.values(m.st).every(x => x.attempts === 0); })());
 check('XP: 10 per full-credit answer, 6 with a hint, 15 per lesson', E.xpOf({ y: 'a', o: 1 }) === 10 && E.xpOf({ y: 'a', o: 1, h: 1 }) === 6 && E.xpOf({ y: 'lesson' }) === 15);
 // M: study pace
-{ const pc = E.pace(E.model(new Date(2026, 11, 7).getTime()), new Date(2026, 11, 7).getTime()); check('pace: 65 lessons (45 course + 20 starter) by 29 March 2027, 16 weeks, so 5 a week (' + pc.left + ', ' + pc.perWeek + ', ' + new Date(pc.target).toDateString() + ')', pc.left === 65 && pc.perWeek === 5 && new Date(pc.target).toDateString() === 'Mon Mar 29 2027'); }
+{ const pc = E.pace(E.model(new Date(2026, 11, 7).getTime()), new Date(2026, 11, 7).getTime()); check('pace: 71 lessons (51 course + 20 starter) by 29 March 2027, 16 weeks, so 5 a week (' + pc.left + ', ' + pc.perWeek + ', ' + new Date(pc.target).toDateString() + ')', pc.left === 71 && pc.perWeek === 5 && new Date(pc.target).toDateString() === 'Mon Mar 29 2027'); }
 // N: two tracks. Learn (P2) has the starters and the Python lessons; Paper 1 (P1) has only Paper 1 theory.
 { const P1 = E.lessonsOf('P1'), P2 = E.lessonsOf('P2');
-  check('tracks: 25 Paper 1 lessons, 40 Python (20 starters + 20), every lesson in one track', P1.length === 25 && P2.length === 40 && P1.length + P2.length === E.LESSONS.length);
+  check('tracks: 31 Paper 1 lessons, 40 Python (20 starters + 20), every lesson in one track', P1.length === 31 && P2.length === 40 && P1.length + P2.length === E.LESSONS.length);
   check('Paper 1 track has only Paper 1 lessons', P1.every(l => l.paper === 'P1' && l.c.every(c => E.BY_ID[c].paper === 'P1')));
   check('Python track has no Paper-1-only lessons', P2.every(l => l.paper !== 'P1'));
-  check('lesson ids unchanged (L01-L45 and Z01-Z20 all present)', E.LESSONS.length === 65 && Array.from({ length: 45 }, (_, i) => 'L' + String(i + 1).padStart(2, '0')).every(id => E.LESSONS.some(l => l.id === id)));
-  check('every Paper 1 statement in topics 1-5 is taught somewhere', E.ITEMS.filter(x => x.paper === 'P1').every(x => (E.LESSONS_OF[x.id] || []).length));
-  check('labels number lessons within their track', E.lessonNo(E.LESSONS.find(l => l.id === 'L11')) === 'Paper 1 · Lesson 1' && E.lessonNo(E.LESSONS.find(l => l.id === 'L01')) === 'Python · Lesson 1' && E.lessonNo(E.LESSONS.find(l => l.id === 'Z03')) === 'Starter 3');
+  check('lesson ids unchanged (L01-L51 and Z01-Z20 all present)', E.LESSONS.length === 71 && Array.from({ length: 51 }, (_, i) => 'L' + String(i + 1).padStart(2, '0')).every(id => E.LESSONS.some(l => l.id === id)));
+  check('the Paper 1 path alone teaches all 45 Paper 1 statements', (() => { const c = new Set(P1.flatMap(l => l.c)); const all = E.ITEMS.filter(x => x.paper === 'P1'); return all.length === 45 && all.every(x => c.has(x.id)); })());
+  check('Paper 1 lessons never set code-writing tasks', P1.every(l => E.lessonTasks(l, E.model(T0), { per: 9, maxLvl: 5 }).every(t => !t.it || t.it.k !== 'code')));
+  check('labels number lessons within their track', E.lessonNo(E.LESSONS.find(l => l.id === 'L46')) === 'Paper 1 · Lesson 1' && E.lessonNo(E.LESSONS.find(l => l.id === 'L01')) === 'Python · Lesson 1' && E.lessonNo(E.LESSONS.find(l => l.id === 'Z03')) === 'Starter 3');
   const base = E.LESSONS.filter(l => l.zero).map((l, i) => ({ i: 'z' + i, t: T0 + i, y: 'lesson', c: l.id }));
   const mm = evs => { store.events.length = 0; store.events.push(...evs); return E.model(T0 + DAY); };
-  check('track pick: Paper 1 path starts at L11, Python path at Starter 1', E.nextLesson(mm([]), 'P1').id === 'L11' && E.nextLesson(mm([]), 'P2').id === 'Z01');
+  check('track pick: Paper 1 path starts at L46, Python path at Starter 1', E.nextLesson(mm([]), 'P1').id === 'L46' && E.nextLesson(mm([]), 'P2').id === 'Z01');
   let m1 = mm(base); const a = E.nextLesson(m1);
   let m2 = mm(base.concat([{ i: 'q1', t: T0 + 100, y: 'lesson', c: a.id }])); const b2 = E.nextLesson(m2);
   check('after the starters, lessons alternate: Python first (' + a.id + '), then Paper 1 (' + b2.id + ')', a.id === 'L01' && b2.track === 'P1');

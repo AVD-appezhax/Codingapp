@@ -132,13 +132,6 @@
     if ($('#unskip')) $('#unskip').onclick = () => { window.STORE.setSetting('skipZero', false); learn(); };
     scrollToCurrent();
   }
-  // Python lessons that also teach a Paper 1 statement, listed under the matching Paper 1 topic
-  function bothLinks(u, m) {
-    if (!u.topic) return '';
-    const ls = E.lessonsOf('P2').filter(l => l.paper === 'both' && l.c.some(c => E.topicOf(c) === u.topic && E.BY_ID[c].paper === 'P1'));
-    if (!ls.length) return '';
-    return `<details class="also card"><summary>Also on Paper 1: ${ls.length} topic ${u.topic} lessons taught through Python</summary><div class="list">${ls.map(l => { const cs = l.c.filter(c => E.topicOf(c) === u.topic); return `<a class="item" href="#/lesson/${l.id}"><span class="dot ${m.lessonsDone.has(l.id) ? 'mastered' : ''}"></span><span class="grow"><b>${esc(l.title)}</b><br><span class="small muted">${E.lessonNo(l)} · ${cs.join(', ')}</span></span></a>`; }).join('')}</div></details>`;
-  }
   function lesson(id) {
     const l = lessonById(id); if (!l) return notFound();
     const m = E.model(), done = m.lessonsDone.has(id);
@@ -196,8 +189,8 @@
     const p1errs = EXAM.errors.filter(e => e[0].startsWith('P1'));
     set(`<h1>Paper 1: Principles of Computer Science</h1>
       <div class="card tint"><p><b>${esc(P.time)} · ${P.marks} marks · ${esc(P.weight)} of the qualification.</b> ${esc(P.format || '')}</p><p class="small muted">From the specification. Topics 1 to 5, one question per topic, in a different order each year.</p></div>
-      <h2>Learn Paper 1</h2><p class="muted small">${E.lessonsOf('P1').length} theory lessons, topic by topic. Nothing is locked: tap any lesson to open it.</p>
-      <div id="p1path">${renderPath(E.unitsOf('P1'), m, E.nextLesson(m, 'P1'), bothLinks)}</div>
+      <h2>Learn Paper 1</h2><p class="muted small">${E.lessonsOf('P1').length} theory lessons covering every Paper 1 statement, Topic 1 to Topic 5. Nothing is locked: tap any lesson to open it.</p>
+      <div id="p1path">${renderPath(E.unitsOf('P1'), m, E.nextLesson(m, 'P1'))}</div>
       <h2 style="margin-top:20px">Practise Paper 1</h2>
       <div class="grid g2">
         <button class="pri big" id="mix">Mixed Paper 1 questions (12)</button>

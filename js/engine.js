@@ -193,7 +193,8 @@
     if (l.zero) l.steps.forEach((st, i) => { const it = zeroItem(l, st, i); if (it) q.push({ type: 'item', it, src: 'lesson' }); });
     else for (const c of l.c) {
       if (!m.st[c].studied || opts.reteach !== false) q.push({ type: 'learn', c });
-      pickItems(c, opts.per || 2, { maxLvl: opts.maxLvl || 3, noCode: !!opts.noCode }, m).forEach(it => q.push({ type: 'item', it, src: 'lesson' }));
+      // Paper 1 is written: its lessons never set code-writing tasks
+      pickItems(c, opts.per || 2, { maxLvl: opts.maxLvl || 3, noCode: !!opts.noCode || l.track === 'P1' }, m).forEach(it => q.push({ type: 'item', it, src: 'lesson' }));
     }
     return q;
   }

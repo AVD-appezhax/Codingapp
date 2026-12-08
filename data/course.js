@@ -1,9 +1,10 @@
 // Course for 1CP2, in two tracks that share one engine:
 //  - track "P2": Python for Paper 2. It follows the 20 "Coding from zero" starters (data/zero.js) and is shown on Learn.
 //  - track "P1": Paper 1 theory (topics 1-5), one or two units per topic in specification order. Shown on the Paper 1 tab.
-// Lessons marked paper:"both" teach a topic 1 (Paper 1) statement through Python, so they live in the P2 track;
-// the P1 path links to them (see bothLinks in js/views.js) and their P1 statements are credited through LESSONS_OF.
-// Lesson ids (L01-L45) never change: they are stored in users' event logs and synced between devices.
+// Lessons marked paper:"both" teach a topic 1 statement through Python, so they live in the P2 track. The P1 track
+// also teaches every one of those statements as theory (L46-L51), so the Paper 1 path covers all 45 Paper 1 statements.
+// Paper 1 lessons never set code-writing tasks (Paper 1 is a written paper).
+// Lesson ids (L01-L51) never change: they are stored in users' event logs and synced between devices.
 // Today's sessions alternate between the tracks (ENGINE.nextLesson), following the focus setting.
 // Each lesson teaches its statements (learn cards), checks them, and mixes in older statements (interleaving).
 // stage: 1 Beginner, 2 Basic application, 3 Intermediate, 4 Exam standard, 5 Grade 8-9 challenge.
@@ -45,9 +46,17 @@ window.COURSE = [
  ]},
 
  // ---------- Paper 1 theory ----------
- {unit:"Topic 1: Computational thinking", stage:2, track:"P1", topic:"1", lessons:[
-  {id:"L11", title:"Trace tables", c:["1.2.4"], paper:"P1"},
+ {unit:"Topic 1: Thinking and algorithms", stage:2, track:"P1", topic:"1", lessons:[
+  {id:"L46", title:"Decomposition, abstraction and subprograms", c:["1.1.1","1.1.2"], paper:"P1"},
+  {id:"L47", title:"Sequence, selection and iteration in algorithms", c:["1.2.1"], paper:"P1"},
+  {id:"L48", title:"Variables, constants and arrays", c:["1.2.2"], paper:"P1"},
+  {id:"L49", title:"Arithmetic, relational and logical operators", c:["1.2.3"], paper:"P1"},
+  {id:"L11", title:"Trace tables", c:["1.2.4"], paper:"P1"}
+ ]},
+ {unit:"Topic 1: Errors, standard algorithms and logic", stage:3, track:"P1", topic:"1", lessons:[
+  {id:"L50", title:"Syntax, logic and runtime errors", c:["1.2.5"], paper:"P1"},
   {id:"L34", title:"Searching and sorting", c:["1.2.6"], paper:"P1"},
+  {id:"L51", title:"Testing, fitness for purpose and efficiency", c:["1.2.7"], paper:"P1"},
   {id:"L07", title:"Truth tables", c:["1.3.1"], paper:"P1"}
  ]},
  {unit:"Topic 2: Binary and hexadecimal", stage:2, track:"P1", topic:"2", lessons:[

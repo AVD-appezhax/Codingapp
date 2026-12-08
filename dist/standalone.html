@@ -213,7 +213,6 @@ input.blank.right{border-color:var(--pri);background:var(--ok2)}input.blank.wron
 .ubanner button{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35);min-height:38px;font-size:.8rem;padding:.3em .8em}
 .u0 .ubanner{background:var(--pri)}.u1 .ubanner{background:var(--sky)}.u2 .ubanner{background:#7a3fd0}.u3 .ubanner{background:#c2410c}.u4 .ubanner{background:#0f766e}.u5 .ubanner{background:#be185d}
 .path{display:flex;flex-direction:column;align-items:center;gap:6px;padding:44px 0 8px}
-.also{margin:8px 0 0}
 .node{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink2);transform:translateX(var(--x));position:relative;width:150px}
 .node .disc{width:72px;height:66px;border-radius:50%;display:grid;place-items:center;background:var(--bg3);border-bottom:7px solid var(--line-d);color:var(--ink3);font-weight:900;font-size:1.3rem;transition:transform .05s}
 .node:active .disc{transform:translateY(3px);border-bottom-width:4px}
@@ -2606,9 +2605,10 @@ window.LAB = [
 // Course for 1CP2, in two tracks that share one engine:
 //  - track "P2": Python for Paper 2. It follows the 20 "Coding from zero" starters (data/zero.js) and is shown on Learn.
 //  - track "P1": Paper 1 theory (topics 1-5), one or two units per topic in specification order. Shown on the Paper 1 tab.
-// Lessons marked paper:"both" teach a topic 1 (Paper 1) statement through Python, so they live in the P2 track;
-// the P1 path links to them (see bothLinks in js/views.js) and their P1 statements are credited through LESSONS_OF.
-// Lesson ids (L01-L45) never change: they are stored in users' event logs and synced between devices.
+// Lessons marked paper:"both" teach a topic 1 statement through Python, so they live in the P2 track. The P1 track
+// also teaches every one of those statements as theory (L46-L51), so the Paper 1 path covers all 45 Paper 1 statements.
+// Paper 1 lessons never set code-writing tasks (Paper 1 is a written paper).
+// Lesson ids (L01-L51) never change: they are stored in users' event logs and synced between devices.
 // Today's sessions alternate between the tracks (ENGINE.nextLesson), following the focus setting.
 // Each lesson teaches its statements (learn cards), checks them, and mixes in older statements (interleaving).
 // stage: 1 Beginner, 2 Basic application, 3 Intermediate, 4 Exam standard, 5 Grade 8-9 challenge.
@@ -2650,9 +2650,17 @@ window.COURSE = [
  ]},
 
  // ---------- Paper 1 theory ----------
- {unit:"Topic 1: Computational thinking", stage:2, track:"P1", topic:"1", lessons:[
-  {id:"L11", title:"Trace tables", c:["1.2.4"], paper:"P1"},
+ {unit:"Topic 1: Thinking and algorithms", stage:2, track:"P1", topic:"1", lessons:[
+  {id:"L46", title:"Decomposition, abstraction and subprograms", c:["1.1.1","1.1.2"], paper:"P1"},
+  {id:"L47", title:"Sequence, selection and iteration in algorithms", c:["1.2.1"], paper:"P1"},
+  {id:"L48", title:"Variables, constants and arrays", c:["1.2.2"], paper:"P1"},
+  {id:"L49", title:"Arithmetic, relational and logical operators", c:["1.2.3"], paper:"P1"},
+  {id:"L11", title:"Trace tables", c:["1.2.4"], paper:"P1"}
+ ]},
+ {unit:"Topic 1: Errors, standard algorithms and logic", stage:3, track:"P1", topic:"1", lessons:[
+  {id:"L50", title:"Syntax, logic and runtime errors", c:["1.2.5"], paper:"P1"},
   {id:"L34", title:"Searching and sorting", c:["1.2.6"], paper:"P1"},
+  {id:"L51", title:"Testing, fitness for purpose and efficiency", c:["1.2.7"], paper:"P1"},
   {id:"L07", title:"Truth tables", c:["1.3.1"], paper:"P1"}
  ]},
  {unit:"Topic 2: Binary and hexadecimal", stage:2, track:"P1", topic:"2", lessons:[
@@ -3603,7 +3611,8 @@ window.REF = {
     if (l.zero) l.steps.forEach((st, i) => { const it = zeroItem(l, st, i); if (it) q.push({ type: 'item', it, src: 'lesson' }); });
     else for (const c of l.c) {
       if (!m.st[c].studied || opts.reteach !== false) q.push({ type: 'learn', c });
-      pickItems(c, opts.per || 2, { maxLvl: opts.maxLvl || 3, noCode: !!opts.noCode }, m).forEach(it => q.push({ type: 'item', it, src: 'lesson' }));
+      // Paper 1 is written: its lessons never set code-writing tasks
+      pickItems(c, opts.per || 2, { maxLvl: opts.maxLvl || 3, noCode: !!opts.noCode || l.track === 'P1' }, m).forEach(it => q.push({ type: 'item', it, src: 'lesson' }));
     }
     return q;
   }
@@ -4584,13 +4593,6 @@ window.REF = {
     if ($('#unskip')) $('#unskip').onclick = () => { window.STORE.setSetting('skipZero', false); learn(); };
     scrollToCurrent();
   }
-  // Python lessons that also teach a Paper 1 statement, listed under the matching Paper 1 topic
-  function bothLinks(u, m) {
-    if (!u.topic) return '';
-    const ls = E.lessonsOf('P2').filter(l => l.paper === 'both' && l.c.some(c => E.topicOf(c) === u.topic && E.BY_ID[c].paper === 'P1'));
-    if (!ls.length) return '';
-    return `<details class="also card"><summary>Also on Paper 1: ${ls.length} topic ${u.topic} lessons taught through Python</summary><div class="list">${ls.map(l => { const cs = l.c.filter(c => E.topicOf(c) === u.topic); return `<a class="item" href="#/lesson/${l.id}"><span class="dot ${m.lessonsDone.has(l.id) ? 'mastered' : ''}"></span><span class="grow"><b>${esc(l.title)}</b><br><span class="small muted">${E.lessonNo(l)} · ${cs.join(', ')}</span></span></a>`; }).join('')}</div></details>`;
-  }
   function lesson(id) {
     const l = lessonById(id); if (!l) return notFound();
     const m = E.model(), done = m.lessonsDone.has(id);
@@ -4648,8 +4650,8 @@ window.REF = {
     const p1errs = EXAM.errors.filter(e => e[0].startsWith('P1'));
     set(`<h1>Paper 1: Principles of Computer Science</h1>
       <div class="card tint"><p><b>${esc(P.time)} · ${P.marks} marks · ${esc(P.weight)} of the qualification.</b> ${esc(P.format || '')}</p><p class="small muted">From the specification. Topics 1 to 5, one question per topic, in a different order each year.</p></div>
-      <h2>Learn Paper 1</h2><p class="muted small">${E.lessonsOf('P1').length} theory lessons, topic by topic. Nothing is locked: tap any lesson to open it.</p>
-      <div id="p1path">${renderPath(E.unitsOf('P1'), m, E.nextLesson(m, 'P1'), bothLinks)}</div>
+      <h2>Learn Paper 1</h2><p class="muted small">${E.lessonsOf('P1').length} theory lessons covering every Paper 1 statement, Topic 1 to Topic 5. Nothing is locked: tap any lesson to open it.</p>
+      <div id="p1path">${renderPath(E.unitsOf('P1'), m, E.nextLesson(m, 'P1'))}</div>
       <h2 style="margin-top:20px">Practise Paper 1</h2>
       <div class="grid g2">
         <button class="pri big" id="mix">Mixed Paper 1 questions (12)</button>

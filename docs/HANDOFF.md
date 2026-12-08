@@ -24,10 +24,10 @@ It is a PWA with no build step. Open `index.html` to run it. It works offline, o
 
 ## DONE (8 Dec 2026): Paper 1 has its own Learn section
 
-- `data/course.js`: every unit has `track` (`P2` Python, `P1` Paper 1). Python units come first, then one or two units per Paper 1 topic in spec order 1 → 5. Lesson ids (L01–L45, Z01–Z20) are unchanged, so stored and synced progress is kept.
-- The 7 "both" lessons (L03, L09, L14, L15, L19, L24, L27) stay in the Python track. The Paper 1 path lists them under Topic 1 in a collapsible "Also on Paper 1" box (`bothLinks` in `js/views.js`).
+- `data/course.js`: every unit has `track` (`P2` Python, `P1` Paper 1). Python units come first, then one or two units per Paper 1 topic in spec order 1 → 5. Lesson ids L01–L45 and Z01–Z20 are unchanged (L46–L51 are new), so stored and synced progress is kept.
+- The 7 "both" lessons (L03, L09, L14, L15, L19, L24, L27) stay in the Python track. Their topic 1 statements are also taught as theory in new Paper 1 lessons L46–L51, so the Paper 1 path alone covers all 45 Paper 1 statements (31 lessons). Paper 1 lessons never set code-writing tasks (`lessonTasks` in engine.js).
 - Engine (`js/engine.js`): `unitsOf(track)`, `lessonsOf(track)`, `nextLesson(m, track)`. With no track it gives the starters first, then whichever track is proportionally further behind (ties go to Python), so Today still alternates. `nextLessonFor(m, focus)` follows the focus setting; Today's "next" card now uses it too. Labels count within a track: "Python · Lesson n", "Paper 1 · Lesson n", "Starter n" (`lessonNo`, `lessonShort`). Lesson events with unknown ids are no longer counted.
-- Views: shared `renderPath(units, m, nl, extra)`. Learn ("Learn Python") shows only the Python track (40 lessons) and links to Paper 1. Paper 1 shows "Learn Paper 1" (25 lessons) above the practice buttons. A lesson's back link and the highlighted nav item follow its track. Progress shows per-track lesson counts.
+- Views: shared `renderPath(units, m, nl, extra)`. Learn ("Learn Python") shows only the Python track (40 lessons) and links to Paper 1. Paper 1 shows "Learn Paper 1" (31 lessons, topics 1–5) above the practice buttons. A lesson's back link and the highlighted nav item follow its track. Progress shows per-track lesson counts.
 - Tests: new engine checks (track split, ids, labels, alternation, focus) and e2e checks (Learn has 40 Python lessons only, Paper 1 has 25, back links and nav). `sw.js` VERSION bumped.
 
 ## DONE (8 Dec 2026): security findings F1 and F2
@@ -39,10 +39,7 @@ It is a PWA with no build step. Open `index.html` to run it. It works offline, o
 ## Other open items
 
 1. Security findings F1/F2: fixed (see above). A fresh scan has not been run since.
-2. **Hosting is not finished by the user yet.**
-   - GitHub Pages: Settings → Pages → `main` / root → https://avd-appezhax.github.io/Codingapp/
-   - Streamlit: share.streamlit.io → `streamlit_app.py`.
-   - Both are unverified live.
+2. **Hosting:** GitHub Pages is on (`main` / root) at https://avd-appezhax.github.io/Codingapp/ and deploys on every push to `main`. The user is not using Streamlit; its files are unused but harmless.
 3. **Live jsonblob sync is untested.** It was tested only against a local mock. If "Create a sync code" fails live, check the CORS-exposed `x-jsonblob-id` and `Location` headers in `CODE.create` in `store.js`.
 4. **claude.ai artifact copy:** slug `e7e59981-4a4e-41da-b2bf-a0a5f758dc1a`. Republish after changes if it is still wanted.
 5. `.claude/settings.json` has `enableWorkflows: true`, which cloud sessions need for the security-scan workflow.
