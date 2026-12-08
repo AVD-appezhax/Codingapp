@@ -1,0 +1,3 @@
+Nunito: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito). SIL Open Font License 1.1.
+JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). SIL Open Font License 1.1.
+Both are the unmodified woff2 files published in the @fontsource npm packages. Licence text: https://openfontlicense.org
