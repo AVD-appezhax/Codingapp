@@ -355,7 +355,7 @@
     const quip = acc >= 0.85 ? 'Strong session. The examiner would be nervous.' : acc >= 0.6 ? 'Solid work. The ones you missed will come back at the right time.' : res.length ? 'Tough one, and that is fine: difficulty now means you remember it later.' : 'Nothing answered this time.';
     const m = after, nxt = window.VIEWS.nextTask(m);
     const xp = window.STORE.S.events.filter(e => e.t >= P.t0).reduce((a, e) => a + E.xpOf(e), 0);
-    const goal = window.STORE.S.settings.xpGoal || 30, todayXp = E.xpSince(E.dayStart(Date.now()));
+    const goal = (typeof window.STORE.S.settings.xpGoal === 'number' && window.STORE.S.settings.xpGoal > 0 ? window.STORE.S.settings.xpGoal : 30), todayXp = E.xpSince(E.dayStart(Date.now()));
     const lessons = P.lessonsFinished || [];
     const title = lessons.length ? (lessons.length > 1 ? 'Lessons complete!' : 'Lesson complete!') : P.opts.kind === 'race' || P.opts.kind === 'blitz' ? 'Time!' : 'Session complete!';
     $('#main').innerHTML = `<div class="done-hero">${window.UI.mascot(acc >= 0.6 || !res.length ? 'cheer' : 'happy', 120)}<h1>${title}</h1>${lessons.map(l => `<p class="muted">${E.lessonNo(l)}: ${esc(l.title)}</p>`).join('')}<p>${quip}</p></div>${raceLine}

@@ -124,6 +124,31 @@ const base = process.argv[2], out = process.argv[3];
       ok('starter lesson: completion screen and lesson saved', /Lesson complete/.test(await page.textContent('.done-hero')) && await page.evaluate(() => window.ENGINE.model().lessonsDone.has('Z01')));
       await page.screenshot({ path: `${out}/desktop-lesson-done.png`, fullPage: true });
       ok('next lesson is Starter 2 after Starter 1', await page.evaluate(() => window.ENGINE.nextLesson(window.ENGINE.model()).id === 'Z02'));
+      // two learning paths: Learn is Python only, Paper 1 has its own lesson path
+      await page.goto(base + 'index.html#/learn'); await page.waitForSelector('.node');
+      const learnIds = await page.$$eval('.node', as => as.map(a => a.getAttribute('href').split('/').pop()));
+      ok('Learn shows only the Python track (40 lessons, no Paper 1 theory)', learnIds.length === 40 && await page.evaluate(ids => ids.every(id => window.ENGINE.LESSONS.find(l => l.id === id).track === 'P2'), learnIds), learnIds.length + '');
+      await page.goto(base + 'index.html#/p1'); await page.waitForSelector('#p1path .node');
+      const p1Ids = await page.$$eval('#p1path .node', as => as.map(a => a.getAttribute('href').split('/').pop()));
+      ok('Paper 1 has its own path of 25 theory lessons, topics 1 to 5', p1Ids.length === 25 && p1Ids[0] === 'L11' && p1Ids[p1Ids.length - 1] === 'L45', p1Ids.join(','));
+      ok('Paper 1 path links the Python lessons that cover topic 1', (await page.$$eval('#p1path .also a', as => as.map(a => a.getAttribute('href')))).length === 7);
+      ok('Paper 1 practice buttons are still there', !!(await page.$('#mix')) && !!(await page.$('#ext')));
+      await page.click('#p1path a.node[href="#/lesson/L37"]'); await page.waitForSelector('.hero');
+      ok('a Paper 1 lesson links back to Paper 1 and keeps Paper 1 highlighted', /Paper 1/.test(await page.textContent('#main p a')) && /Paper 1 · Lesson/.test(await page.textContent('.hero')) && /Paper 1/.test(await page.textContent('#side a.on')));
+      await page.goto(base + 'index.html#/lesson/L01'); await page.waitForSelector('.hero');
+      ok('a Python lesson links back to Learn Python', /Learn Python/.test(await page.textContent('#main p a')) && /Learn/.test(await page.textContent('#side a.on')));
+      // synced or imported data cannot inject markup (events from a sync code or backup are untrusted)
+      const inj = await page.evaluate(() => {
+        window.__xss = 0; const bad = '<img src=x onerror="window.__xss=1">';
+        const n = window.STORE.merge([{ i: 'evil-1', t: Date.now(), y: 'race', c: 'debug', v: bad }, { i: 'evil-2', t: Date.now(), y: 'sess', c: 'session', v: { n: bad, acc: 1 } }, { i: 'evil-3', t: Date.now(), y: 'nope' }, { i: 'ok-1', t: Date.now(), y: 'race', c: 'blitz:binary', v: 7 }]);
+        const s = window.STORE.cleanSettings({ minutes: bad, xpGoal: bad, theme: 'dark', updated: Date.now() + 1e12, evil: 1 });
+        return { n, s };
+      });
+      ok('merge keeps only well-formed events', inj.n === 1, JSON.stringify(inj));
+      ok('synced settings are whitelisted and a far-future time is clamped', JSON.stringify(Object.keys(inj.s).sort()) === '["theme","updated"]' && inj.s.updated < Date.now() + 6 * 60e3, JSON.stringify(inj.s));
+      await page.goto(base + 'index.html#/today'); await page.waitForSelector('.games'); const games = await page.textContent('.games');
+      await page.goto(base + 'index.html#/progress'); await page.waitForSelector('h1'); const pb = await page.textContent('#main');
+      ok('valid personal bests show, injected markup never runs', /best 7/.test(games) && /Binary blitz: 7/.test(pb) && await page.evaluate(() => window.__xss === 0), games);
       // export/import round trip
       const exp = await page.evaluate(() => window.STORE.exportJSON());
       const n = await page.evaluate(t => { window.STORE.reset(); return window.STORE.importJSON(t); }, exp);

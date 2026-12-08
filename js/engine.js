@@ -9,10 +9,18 @@
   const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const topicOf = id => id.split('.')[0];
   // the beginner track (data/zero.js) comes first as its own unit; it can be switched off for people who already code
-  const ZUNIT = { unit: 'Coding from zero', stage: 0, zero: true, lessons: (window.ZERO || []).map(z => ({ id: z.id, title: z.title, c: z.c, paper: 'P2', goal: z.goal, steps: z.steps, zero: true })) };
-  const UNITS = (ZUNIT.lessons.length ? [ZUNIT] : []).concat(COURSE);
-  const LESSONS = []; UNITS.forEach(u => u.lessons.forEach(l => LESSONS.push(Object.assign({ unit: u.unit, stage: u.stage }, l))));
-  const lessonNo = l => l.zero ? 'Starter ' + +l.id.slice(1) : 'Lesson ' + +l.id.slice(1);
+  // Two tracks: P2 (the starters, then Python) is shown on Learn; P1 (Paper 1 theory) on the Paper 1 tab.
+  const ZUNIT = { unit: 'Coding from zero', stage: 0, zero: true, track: 'P2', lessons: (window.ZERO || []).map(z => ({ id: z.id, title: z.title, c: z.c, paper: 'P2', goal: z.goal, steps: z.steps, zero: true })) };
+  const UNITS = (ZUNIT.lessons.length ? [ZUNIT] : []).concat(COURSE.map(u => Object.assign({ track: 'P2' }, u)));
+  const TRACKS = ['P2', 'P1'];
+  const unitsOf = track => UNITS.filter(u => u.track === track);
+  const LESSONS = []; UNITS.forEach(u => u.lessons.forEach(l => LESSONS.push(Object.assign({ unit: u.unit, stage: u.stage, track: u.track }, l))));
+  const LESSON_IDS = new Set(LESSONS.map(l => l.id));
+  const lessonsOf = track => LESSONS.filter(l => l.track === track);
+  // display numbers count within a track; ids (L01-L45, Z01-Z20) stay fixed because they are stored in event logs
+  const TRACK_NO = {}; TRACKS.forEach(t => lessonsOf(t).filter(l => !l.zero).forEach((l, i) => (TRACK_NO[l.id] = i + 1)));
+  const lessonNo = l => l.zero ? 'Starter ' + +l.id.slice(1) : (l.track === 'P1' ? 'Paper 1 · Lesson ' : 'Python · Lesson ') + TRACK_NO[l.id];
+  const lessonShort = l => l.zero ? 'S' + +l.id.slice(1) : (l.track === 'P1' ? 'P1-' : 'Py') + TRACK_NO[l.id];
   const skipZero = () => !!(window.STORE.S.settings && window.STORE.S.settings.skipZero);
   const LESSONS_OF = {}; LESSONS.forEach(l => l.c.forEach(c => (LESSONS_OF[c] = LESSONS_OF[c] || []).push(l.id)));
 
@@ -28,8 +36,8 @@
     for (const e of events) {
       days.add(dayKey(e.t)); lastActivity = Math.max(lastActivity, e.t);
       if (e.y === 'study') { const s = st[e.c]; if (s) { s.studied = true; if (!s.firstT) s.firstT = e.t; } continue; }
-      if (e.y === 'lesson') { lessonsDone.add(e.c); continue; }
-      if (e.y === 'race') { const b = races[e.c]; if (!b || better(e.c, e.v, b)) races[e.c] = e.v; continue; }
+      if (e.y === 'lesson') { if (LESSON_IDS.has(e.c)) lessonsDone.add(e.c); continue; }
+      if (e.y === 'race') { if (typeof e.c !== 'string' || typeof e.v !== 'number' || !isFinite(e.v)) continue; const b = races[e.c]; if (b == null || better(e.c, e.v, b)) races[e.c] = e.v; continue; }
       if (e.y === 'sess') { sessions.push(e); continue; }
       if (e.y !== 'a') continue;
       attempts++;
@@ -158,7 +166,17 @@
     return m;
   }
   function paperOk(id, focus) { const p = BY_ID[id].paper; if (focus === 'P1' || focus === 'P2') return p === focus; return true; }
-  function nextLesson(m) { return LESSONS.find(l => !m.lessonsDone.has(l.id) && !(l.zero && skipZero())) || null; }
+  // next lesson in one track, or (no track) across both: the starters first, then whichever track is
+  // proportionally further behind, so Python and Paper 1 theory grow together. Ties go to Python.
+  function nextLesson(m, track) {
+    const open = l => !m.lessonsDone.has(l.id) && !(l.zero && skipZero());
+    if (track) return lessonsOf(track).find(open) || null;
+    const z = LESSONS.find(l => l.zero && open(l)); if (z) return z;
+    const frac = t => { const ls = lessonsOf(t).filter(l => !l.zero); return ls.filter(l => m.lessonsDone.has(l.id)).length / ls.length; };
+    const order = frac('P1') < frac('P2') ? ['P1', 'P2'] : ['P2', 'P1'];
+    for (const t of order) { const l = lessonsOf(t).find(open); if (l) return l; }
+    return null;
+  }
   // a lesson as player tasks. Beginner lessons are their own step-by-step sequence.
   function zeroItem(l, st, i) {
     const key = 'zero:' + l.id + ':' + i, base = { key, c: l.id, zero: true, lvl: 1 };
@@ -238,10 +256,10 @@
     return { q, notes, minutes, focus };
   }
   function nextLessonFor(m, focus) {
-    const open = l => !m.lessonsDone.has(l.id) && !(l.zero && skipZero());
     // a complete beginner does the starter lessons first, whatever the focus: Paper 1 algorithms need them too
-    const z = LESSONS.find(l => l.zero && open(l)); if (z) return z;
-    return LESSONS.find(l => open(l) && (focus !== 'P2' || l.paper !== 'P1') && (focus !== 'P1' || l.paper !== 'P2')) || LESSONS.find(open) || null;
+    const z = LESSONS.find(l => l.zero && !m.lessonsDone.has(l.id) && !skipZero()); if (z) return z;
+    if (focus === 'P1' || focus === 'P2') return nextLesson(m, focus) || nextLesson(m);
+    return nextLesson(m);
   }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -333,5 +351,5 @@
     return ITEMS.filter(x => m.st[x.id].status === 'mastered').length >= 15;
   }
 
-  window.ENGINE = { pace, examTime, UNITS, lessonNo, lessonTasks, zeroItem, xpOf, xpSince, dayStart, skipZero, DAY, ITEMS, BY_ID, LESSONS, LESSONS_OF, RETRIEVAL, model, build, status, memory, credit, priority, stats, itemsOf, pickItems, buildSession, practiceSet, missions, weekly, milestones, unlocked, topicOf, dayKey, repeatedMis, shuffle, cost, nextLesson };
+  window.ENGINE = { TRACKS, unitsOf, lessonsOf, lessonShort, nextLessonFor, pace, examTime, UNITS, lessonNo, lessonTasks, zeroItem, xpOf, xpSince, dayStart, skipZero, DAY, ITEMS, BY_ID, LESSONS, LESSONS_OF, RETRIEVAL, model, build, status, memory, credit, priority, stats, itemsOf, pickItems, buildSession, practiceSet, missions, weekly, milestones, unlocked, topicOf, dayKey, repeatedMis, shuffle, cost, nextLesson };
 })();

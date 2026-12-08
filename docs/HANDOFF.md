@@ -22,57 +22,23 @@ It is a PWA with no build step. Open `index.html` to run it. It works offline, o
 | Hosting | `streamlit_app.py` serves `dist/standalone.html`, a single file built by `tools/build_standalone.js`. GitHub Pages serves the repo root. Bump `sw.js` `VERSION` on every content change |
 | Tests | `bash tests/run_all.sh` rebuilds standalone and runs structure, Python (187 items), generators, engine, e2e (71), starter walk, routes, offline |
 
-## NEXT TASK: give Paper 1 its own Learn section
+## DONE (8 Dec 2026): Paper 1 has its own Learn section
 
-### The problem the user reported
+- `data/course.js`: every unit has `track` (`P2` Python, `P1` Paper 1). Python units come first, then one or two units per Paper 1 topic in spec order 1 → 5. Lesson ids (L01–L45, Z01–Z20) are unchanged, so stored and synced progress is kept.
+- The 7 "both" lessons (L03, L09, L14, L15, L19, L24, L27) stay in the Python track. The Paper 1 path lists them under Topic 1 in a collapsible "Also on Paper 1" box (`bothLinks` in `js/views.js`).
+- Engine (`js/engine.js`): `unitsOf(track)`, `lessonsOf(track)`, `nextLesson(m, track)`. With no track it gives the starters first, then whichever track is proportionally further behind (ties go to Python), so Today still alternates. `nextLessonFor(m, focus)` follows the focus setting; Today's "next" card now uses it too. Labels count within a track: "Python · Lesson n", "Paper 1 · Lesson n", "Starter n" (`lessonNo`, `lessonShort`). Lesson events with unknown ids are no longer counted.
+- Views: shared `renderPath(units, m, nl, extra)`. Learn ("Learn Python") shows only the Python track (40 lessons) and links to Paper 1. Paper 1 shows "Learn Paper 1" (25 lessons) above the practice buttons. A lesson's back link and the highlighted nav item follow its track. Progress shows per-track lesson counts.
+- Tests: new engine checks (track split, ids, labels, alternation, focus) and e2e checks (Learn has 40 Python lessons only, Paper 1 has 25, back links and nav). `sw.js` VERSION bumped.
 
-Learn is one path of 65 lessons: 20 starters, then L01–L45. Python (Paper 2) and theory (Paper 1) lessons are interleaved on purpose (see the comment at the top of `data/course.js`). That puts networks, ethics, storage, binary and so on, all Paper 1 topics 2–5, in the same Learn path as the coding. The user finds this confusing. They want:
+## DONE (8 Dec 2026): security findings F1 and F2
 
-1. **Paper 1 learning in its own section.** Paper 1 should have its own lesson path.
-2. **Learn** (or a renamed "Learn Python / Paper 2") keeps the coding path.
-
-The Paper 1 tab (`paper1()` in `js/views.js`) today has only practice: mixed questions, 6-mark answers, calculation drills, tracing, a topic list, command words, flowchart symbols, and examiner mistakes. It has **no lessons**.
-
-### How lessons split today (from `data/course.js`)
-
-- **P1 (25 lessons):**
-  - Topic 1: L07, L11, L34.
-  - Topic 2: L04, L08, L21, L22, L23, L30, L31, L32.
-  - Topic 3: L13, L18, L28, L33, L36.
-  - Topic 4: L37–L41.
-  - Topic 5: L42–L45.
-- **P2 (13 lessons):** L01, L02, L05, L06, L10, L12, L16, L17, L20, L25, L26, L29, L35. All 20 starters (Z01–Z20) are also P2.
-- **"both" (7 lessons):** L03 (6.5.1 + 1.2.3), L09 (6.2.2 + 1.2.1), L14 (1.2.5 + 6.1.5), L15 (6.1.6 + 1.2.7), L19 (1.2.2), L24 (1.1.2 + 6.6.1), L27 (1.1.1 + 6.1.1). Each mixes a topic 1 (algorithms, P1) statement with a topic 6 (P2) statement. L19 has only 1.2.2 (P1), but its content is Python lists. Decide per lesson where it lives.
-
-### Suggested design (confirm with the user before building)
-
-- **Two tracks, same engine.** Add a `track` field (`'P1'` or `'P2'`) to every unit or lesson in `data/course.js`. Regroup units so each track reads as its own course:
-  - P2 track: Coding from zero, then the Python units.
-  - P1 track: one unit per Paper 1 topic, in spec order 1 → 5, or a sensible teaching order.
-- **"both" lessons:** keep them in the P2 track, since they are taught through Python. Their P1 statements already get credit through `LESSONS_OF`. Alternatively, split each into a P1 half and a P2 half. Recommendation: keep them in P2, and show them in the P1 path as "also covered in Python lesson Lnn" links, so the P1 path still lists every topic 1 statement.
-- **Views:**
-  - `learn()` renders only the P2 track. Its title and copy say Paper 2 / Python.
-  - `paper1()` gets a "Learn Paper 1" lesson path at the top, with the same node/path UI. Factor the path renderer out of `learn()` into a shared `renderPath(units, m)` function.
-  - The practice buttons stay below it.
-  - `lesson()` back-link goes to `#/learn` or `#/p1` depending on track, and `SECTION.lesson` in `app.js` needs to follow the track.
-- **Engine:**
-  - `nextLesson` and `nextLessonFor(m, focus)` must pick from the right track. Today's session should still alternate between the papers, following the `focus` setting.
-  - Make `nextLesson(m, track)` take an optional track.
-  - `pace()` counts all lessons. Show per-track counts on Progress if useful.
-- **Numbering:** decide whether to keep L01–L45 ids. Keep the ids, because they are stored in users' event logs (`lessonsDone`) and synced across devices, so changing them loses progress. Change only the display labels, for example "Paper 1 · Lesson 5". `lessonNo()` in engine.js controls labels.
-- **Tests to update:**
-  - `tests/check_engine.js` (the pace test expects 65 lessons; the starter-first test);
-  - `tests/e2e.js` (Learn page checks);
-  - `tests/routes.js`;
-  - `tests/zero_walk.js` if the starter unit moves.
-- **After:** run `bash tests/run_all.sh`, bump `sw.js` VERSION, rebuild `dist/standalone.html` (run_all does it), commit, and push to `main`.
+- `js/store.js`: `validEvent` (known types, type-checked fields; race scores and session stats must be finite numbers) is applied in `merge()` (sync, artifact db, backup import) and on load. `cleanSettings` whitelists settings keys and values and clamps `updated` to now + 5 minutes; used by both sync paths and on load.
+- `js/views.js` and `js/player.js`: race and blitz bests are escaped, session stats and synced `minutes`/`xpGoal`/`focus` are coerced to numbers or known values before going into markup.
+- e2e checks that malicious events are dropped, settings are whitelisted, and injected markup never runs.
 
 ## Other open items
 
-1. **Security scan findings.** Two MEDIUM stored XSS in `js/views.js`, from the low-effort scan on 8 Dec 2026. The report is in `CLAUDE-SECURITY-20261208-094552/`, which is git-ignored and exists only in the old container.
-   - **F1:** race and blitz personal bests (`m.races.*`, `s.v.n`) from synced or imported events go into innerHTML unescaped (views.js:66, and progress around lines 316–317).
-   - **F2:** synced settings `minutes` and `xpGoal` go into innerHTML unescaped (views.js:46, 57, and player.js:363). `CODE.sync` also `Object.assign`s remote settings with no type check, and a far-future `updated` value wins forever.
-   - Fix: escape with `esc()`. Validate events in `merge()` in `store.js`: known types only, finite numbers. Whitelist and type-check synced settings, and clamp `updated` to now plus a small allowance.
+1. Security findings F1/F2: fixed (see above). A fresh scan has not been run since.
 2. **Hosting is not finished by the user yet.**
    - GitHub Pages: Settings → Pages → `main` / root → https://avd-appezhax.github.io/Codingapp/
    - Streamlit: share.streamlit.io → `streamlit_app.py`.

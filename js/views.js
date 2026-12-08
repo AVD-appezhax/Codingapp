@@ -2,7 +2,8 @@
 (function () {
   const { esc, $, $$, md, inline, editor, consoleBox, runInteractive, hbar, toast, ICONS, mascot } = window.UI;
   const lessonById = id => E.LESSONS.find(l => l.id === id);
-  const lessonShort = id => (id[0] === 'Z' ? 'S' : '') + +id.slice(1); // S3 = starter lesson 3
+  const lessonShort = id => { const l = lessonById(id); return l ? E.lessonShort(l) : id; }; // S3 starter 3, Py3 Python lesson 3, P1-3 Paper 1 lesson 3
+  const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d; // numbers from synced data, never markup
   const E = window.ENGINE, C = window.C, S = window.STORE.S, SPEC = window.SPEC, EXAM = window.EXAM, LAB = window.LAB;
   const TOPICS = SPEC.topics;
   const STATUS_LABEL = { mastered: 'Mastered', learning: 'Learning', struggling: 'Struggling', not: 'Not started' };
@@ -19,7 +20,7 @@
   function nextTask(m) {
     const strug = E.ITEMS.filter(x => m.st[x.id].status === 'struggling');
     const due = E.ITEMS.filter(x => m.st[x.id].isDue);
-    const nl = E.nextLesson(m);
+    const nl = E.nextLessonFor(m, S.settings.focus || 'balanced');
     if (strug.length) return { title: `Rebuild ${strug[0].id} ${C[strug[0].id].t}`, why: `${strug.length} statement${strug.length > 1 ? 's are' : ' is'} below 50% or showing a repeated mistake. A session starts by re-teaching it.`, href: '#/go', cta: 'Continue' };
     if (due.length >= 3 || (due.length && !nl)) return { title: `Review ${due.length} due statement${due.length > 1 ? 's' : ''}`, why: 'Reviewing just before you would forget is the most efficient revision there is.', href: '#/go', cta: 'Continue' };
     if (nl) return { title: `${E.lessonNo(nl)}: ${nl.title}`, why: nl.zero ? nl.goal : `${nl.unit}. Covers ${nl.c.join(', ')}.${due.length ? ` Plus ${due.length} quick review${due.length > 1 ? 's' : ''}.` : ''}`, href: '#/go', cta: 'Continue', lesson: nl };
@@ -33,8 +34,8 @@
     const counts = { mastered: 0, learning: 0, struggling: 0, not: 0 }; E.ITEMS.forEach(x => counts[st[x.id].status]++);
     const due = E.ITEMS.filter(x => st[x.id].isDue).length;
     const mis = E.missions(now), wk = E.weekly(now, m);
-    const mins = S.settings.minutes || 10, focus = S.settings.focus || 'balanced';
-    const goal = S.settings.xpGoal || 30, xpToday = E.xpSince(E.dayStart(now));
+    const mins = num(S.settings.minutes) || 10, focus = ['P1', 'P2'].includes(S.settings.focus) ? S.settings.focus : 'balanced';
+    const goal = num(S.settings.xpGoal) || 30, xpToday = E.xpSince(E.dayStart(now));
     const ex = Math.ceil((E.examTime() - now) / E.DAY);
     // this week Monday..Sunday: which days had any study (no streak, nothing is lost by a gap)
     const d = new Date(now), mon = E.dayStart(now) - ((d.getDay() + 6) % 7) * E.DAY;
@@ -63,10 +64,10 @@
         <div class="card"><h3>This week's challenge</h3><p>${esc(wk.text)}</p><div class="bar"><i style="width:${wk.have / wk.goal * 100}%"></i></div><p class="small muted">${wk.have}/${wk.goal} · resets ${wk.ends.toLocaleDateString('en-GB', { weekday: 'long' })}</p></div>
       </div>
       <h3 style="margin-top:18px">Quick games</h3><div class="games">
-        <a class="btn" href="#/race/debug"><span class="e">🐞</span>Debugging race${m.races.debug != null ? `<span class="muted small">best ${m.races.debug}s</span>` : ''}</a>
-        <a class="btn" href="#/blitz/binary"><span class="e">⚡</span>Binary blitz${m.races['blitz:binary'] != null ? `<span class="muted small">best ${m.races['blitz:binary']}</span>` : ''}</a>
-        <a class="btn" href="#/blitz/cipher"><span class="e">🔐</span>Cipher blitz${m.races['blitz:cipher'] != null ? `<span class="muted small">best ${m.races['blitz:cipher']}</span>` : ''}</a>
-        <a class="btn" href="#/blitz/logic"><span class="e">🔌</span>Logic blitz${m.races['blitz:logic'] != null ? `<span class="muted small">best ${m.races['blitz:logic']}</span>` : ''}</a>
+        <a class="btn" href="#/race/debug"><span class="e">🐞</span>Debugging race${m.races.debug != null ? `<span class="muted small">best ${esc(m.races.debug)}s</span>` : ''}</a>
+        <a class="btn" href="#/blitz/binary"><span class="e">⚡</span>Binary blitz${m.races['blitz:binary'] != null ? `<span class="muted small">best ${esc(m.races['blitz:binary'])}</span>` : ''}</a>
+        <a class="btn" href="#/blitz/cipher"><span class="e">🔐</span>Cipher blitz${m.races['blitz:cipher'] != null ? `<span class="muted small">best ${esc(m.races['blitz:cipher'])}</span>` : ''}</a>
+        <a class="btn" href="#/blitz/logic"><span class="e">🔌</span>Logic blitz${m.races['blitz:logic'] != null ? `<span class="muted small">best ${esc(m.races['blitz:logic'])}</span>` : ''}</a>
         <a class="btn" href="#/surprise"><span class="e">🎲</span>Surprise question</a>
         <a class="btn" href="#/lab"><span class="e">🐍</span>Python lab</a></div>
       <p class="small muted">${esc(S.sync.status)} · XP: 10 for a correct answer (less with a hint), 15 for finishing a lesson.</p>`);
@@ -91,7 +92,7 @@
     }
   }
   function go() {
-    const m = E.model(), mins = S.settings.minutes || 10, focus = S.settings.focus || 'balanced';
+    const m = E.model(), mins = num(S.settings.minutes) || 10, focus = ['P1', 'P2'].includes(S.settings.focus) ? S.settings.focus : 'balanced';
     const s = E.buildSession(mins, focus, m, { mobile: mobile() });
     if (s.notes.length) toast(s.notes[0], 4000);
     window.PLAYER.start(s.q, { title: `${mins}-minute session`, minutes: mins, kind: 'session' });
@@ -104,31 +105,47 @@
     star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
     check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
   };
-  function learn() {
-    const m = E.model(), nl = E.nextLesson(m), skip = E.skipZero();
-    const stageNames = ['Absolute beginner', 'Beginner', 'Basic application', 'Intermediate', 'Exam standard', 'Grade 8–9'];
-    const OFF = [0, 52, 78, 52, 0, -52, -78, -52];
-    set(`<h1>Learn</h1><p class="muted">${E.LESSONS.length} lessons in order. Theory and Python are mixed so both papers grow together. Nothing is locked: tap any lesson to open it.</p>
-      ${E.UNITS.map((u, ui) => {
-        const done = u.lessons.filter(l => m.lessonsDone.has(l.id)).length;
-        if (u.zero && skip) return `<section class="unit u0"><div class="ubanner"><div><small>Unit ${ui + 1} · ${stageNames[u.stage]}</small><b>${esc(u.unit)}</b></div><button id="unskip">Turn back on</button></div><p class="small muted">Skipped because you said you can already write Python. ${done}/${u.lessons.length} done.</p></section>`;
-        return `<section class="unit u${ui % 6}"><div class="ubanner"><div><small>Unit ${ui + 1} · ${stageNames[u.stage]}</small><b>${esc(u.unit)}</b></div>${u.zero && !done ? '<button id="skipz">I know Python: skip</button>' : `<span class="cnt">${done}/${u.lessons.length}</span>`}</div>
+  const STAGE_NAMES = ['Absolute beginner', 'Beginner', 'Basic application', 'Intermediate', 'Exam standard', 'Grade 8–9'];
+  const OFF = [0, 52, 78, 52, 0, -52, -78, -52];
+  // one track's units as a winding path of lesson nodes (Learn and Paper 1 use the same one)
+  function renderPath(units, m, nl, extra = () => '') {
+    const skip = E.skipZero();
+    return units.map((u, ui) => {
+      const done = u.lessons.filter(l => m.lessonsDone.has(l.id)).length;
+      if (u.zero && skip) return `<section class="unit u0"><div class="ubanner"><div><small>Unit ${ui + 1} · ${STAGE_NAMES[u.stage]}</small><b>${esc(u.unit)}</b></div><button id="unskip">Turn back on</button></div><p class="small muted">Skipped because you said you can already write Python. ${done}/${u.lessons.length} done.</p></section>`;
+      return `<section class="unit u${ui % 6}"><div class="ubanner"><div><small>Unit ${ui + 1} · ${STAGE_NAMES[u.stage]}</small><b>${esc(u.unit)}</b></div>${u.zero && !done ? '<button id="skipz">I know Python: skip</button>' : `<span class="cnt">${done}/${u.lessons.length}</span>`}</div>
         <div class="path">${u.lessons.map((l, i) => {
           const isDone = m.lessonsDone.has(l.id), cur = nl && nl.id === l.id;
           const icon = isDone ? NODE_ICON.check : cur ? NODE_ICON.star : l.zero || l.paper === 'P2' ? NODE_ICON.code : NODE_ICON.book;
-          return `<a class="node ${isDone ? 'done' : cur ? 'cur' : ''}" href="#/lesson/${l.id}" style="--x:${OFF[i % OFF.length]}px" aria-label="${esc(E.lessonNo(l) + ': ' + l.title + (isDone ? ', done' : cur ? ', next' : ''))}">${cur ? '<span class="startb">Start</span>' : ''}<span class="disc">${icon}</span><span class="lbl">${esc(l.title)}</span></a>`;
-        }).join('')}</div></section>`;
-      }).join('')}`);
+          const full = Object.assign({}, l, { track: u.track });
+          return `<a class="node ${isDone ? 'done' : cur ? 'cur' : ''}" href="#/lesson/${l.id}" style="--x:${OFF[i % OFF.length]}px" aria-label="${esc(E.lessonNo(full) + ': ' + l.title + (isDone ? ', done' : cur ? ', next' : ''))}">${cur ? '<span class="startb">Start</span>' : ''}<span class="disc">${icon}</span><span class="lbl">${esc(l.title)}</span></a>`;
+        }).join('')}</div>${extra(u, m)}</section>`;
+    }).join('');
+  }
+  function scrollToCurrent() { const cur = $('.node.cur'); if (cur && cur.getBoundingClientRect().top > window.innerHeight * 0.7) cur.scrollIntoView({ block: 'center' }); }
+  function learn() {
+    const m = E.model(), nl = E.nextLesson(m, 'P2'), n = E.lessonsOf('P2').length;
+    set(`<h1>Learn Python</h1><p class="muted">The Python course for Paper 2: ${n} lessons, starting from zero. Nothing is locked: tap any lesson to open it.</p>
+      <div class="list"><a class="item" href="#/p1"><span class="grow"><b>Looking for Paper 1 theory?</b><br><span class="small muted">Binary, networks, the CPU, ethics and the other Paper 1 topics have their own lessons on the Paper 1 tab.</span></span>›</a></div>
+      ${renderPath(E.unitsOf('P2'), m, nl)}`);
     if ($('#skipz')) $('#skipz').onclick = () => { window.STORE.setSetting('skipZero', true); toast('Starter lessons skipped. Turn them back on here or in Settings.'); learn(); };
     if ($('#unskip')) $('#unskip').onclick = () => { window.STORE.setSetting('skipZero', false); learn(); };
-    const cur = $('.node.cur'); if (cur && cur.getBoundingClientRect().top > window.innerHeight * 0.7) cur.scrollIntoView({ block: 'center' });
+    scrollToCurrent();
+  }
+  // Python lessons that also teach a Paper 1 statement, listed under the matching Paper 1 topic
+  function bothLinks(u, m) {
+    if (!u.topic) return '';
+    const ls = E.lessonsOf('P2').filter(l => l.paper === 'both' && l.c.some(c => E.topicOf(c) === u.topic && E.BY_ID[c].paper === 'P1'));
+    if (!ls.length) return '';
+    return `<details class="also card"><summary>Also on Paper 1: ${ls.length} topic ${u.topic} lessons taught through Python</summary><div class="list">${ls.map(l => { const cs = l.c.filter(c => E.topicOf(c) === u.topic); return `<a class="item" href="#/lesson/${l.id}"><span class="dot ${m.lessonsDone.has(l.id) ? 'mastered' : ''}"></span><span class="grow"><b>${esc(l.title)}</b><br><span class="small muted">${E.lessonNo(l)} · ${cs.join(', ')}</span></span></a>`; }).join('')}</div></details>`;
   }
   function lesson(id) {
     const l = lessonById(id); if (!l) return notFound();
     const m = E.model(), done = m.lessonsDone.has(id);
     const kinds = l.zero ? l.steps.reduce((a, st) => (a[st.t] = (a[st.t] || 0) + 1, a), {}) : null;
     const KN = { read: 'explanations', run: 'examples to run', predict: 'predict the output', mcq: 'quick questions', fill: 'fill the gaps', code: 'write a program' };
-    set(`<p><a href="#/learn">← Learn</a></p><div class="hero">${mascot(done ? 'cheer' : 'happy', 96)}<div class="bubble"><div class="muted small">${esc(l.unit)} · ${E.lessonNo(l)}</div><h1>${esc(l.title)}</h1>${l.zero ? `<p>${esc(l.goal)}</p><p class="small muted">${Object.entries(kinds).map(([k, n]) => `${n} ${KN[k] || k}`).join(' · ')}</p>` : ''}${done ? '<p class="tag ok">Done</p>' : ''}</div></div>
+    const back = l.track === 'P1' ? '<a href="#/p1">← Paper 1</a>' : '<a href="#/learn">← Learn Python</a>';
+    set(`<p>${back}</p><div class="hero">${mascot(done ? 'cheer' : 'happy', 96)}<div class="bubble"><div class="muted small">${esc(l.unit)} · ${E.lessonNo(l)}</div><h1>${esc(l.title)}</h1>${l.zero ? `<p>${esc(l.goal)}</p><p class="small muted">${Object.entries(kinds).map(([k, n]) => `${n} ${KN[k] || k}`).join(' · ')}</p>` : ''}${done ? '<p class="tag ok">Done</p>' : ''}</div></div>
       <h3>${l.zero ? 'Counts towards these specification statements' : 'Specification statements in this lesson'}</h3>
       <div class="list">${l.c.map(c => `<a class="item" href="#/concept/${c}"><span class="dot ${m.st[c].status}"></span><span class="grow"><b>${c}</b> ${esc(C[c].t)}<br><span class="small muted">${esc(E.BY_ID[c].text)}</span></span></a>`).join('')}</div>
       <div class="sticky-actions"><button class="pri big" id="start">${done ? 'Do it again' : 'Start'}</button></div>`);
@@ -179,6 +196,9 @@
     const p1errs = EXAM.errors.filter(e => e[0].startsWith('P1'));
     set(`<h1>Paper 1: Principles of Computer Science</h1>
       <div class="card tint"><p><b>${esc(P.time)} · ${P.marks} marks · ${esc(P.weight)} of the qualification.</b> ${esc(P.format || '')}</p><p class="small muted">From the specification. Topics 1 to 5, one question per topic, in a different order each year.</p></div>
+      <h2>Learn Paper 1</h2><p class="muted small">${E.lessonsOf('P1').length} theory lessons, topic by topic. Nothing is locked: tap any lesson to open it.</p>
+      <div id="p1path">${renderPath(E.unitsOf('P1'), m, E.nextLesson(m, 'P1'), bothLinks)}</div>
+      <h2 style="margin-top:20px">Practise Paper 1</h2>
       <div class="grid g2">
         <button class="pri big" id="mix">Mixed Paper 1 questions (12)</button>
         <button class="big" id="ext">6-mark extended answers (${writes.length})</button>
@@ -189,6 +209,7 @@
       <details class="card"><summary>Flowchart symbols (Appendix 2)</summary><table><tbody>${window.REF.flowchart.map(c => `<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td></tr>`).join('')}</tbody></table></details>
       <details class="card"><summary>Every Paper 1 mistake in the examiner reports (${p1errs.length})</summary>${errList(p1errs)}</details>`);
     const all = P1_IDS();
+    scrollToCurrent();
     $('#mix').onclick = () => window.PLAYER.start(E.practiceSet(all, 12, m, { noCode: true, kinds: P1_KINDS, src: 'mixed' }), { title: 'Mixed Paper 1', kind: 'practice' });
     $('#ext').onclick = () => window.PLAYER.start(E.shuffle(writes).slice(0, 3).map(it => ({ type: 'item', it, src: 'exam' })), { title: 'Extended answers', kind: 'practice' });
     $('#calc').onclick = () => { const gs = []; for (const id in C) E.itemsOf(id).forEach(it => { if (it.k === 'gen' && !/trace/.test(it.g)) gs.push(it); }); window.PLAYER.start(E.shuffle(gs).slice(0, 10).map(it => ({ type: 'item', it, src: 'practice' })), { title: 'Calculation drills', kind: 'practice' }); };
@@ -309,12 +330,12 @@
     const ms = E.milestones(m);
     const sess = m.sessions.slice(-8).reverse();
     set(`<h1>Progress</h1>
-      <div class="grid g3"><div class="stat"><b>${m.attempts}</b><span>questions answered</span></div><div class="stat"><b>${m.attempts ? Math.round(m.correct / m.attempts * 100) : 0}%</b><span>full-credit answers</span></div><div class="stat"><b>${m.lessonsDone.size}/${E.LESSONS.length}</b><span>lessons done</span></div></div>
+      <div class="grid g3"><div class="stat"><b>${m.attempts}</b><span>questions answered</span></div><div class="stat"><b>${m.attempts ? Math.round(m.correct / m.attempts * 100) : 0}%</b><span>full-credit answers</span></div><div class="stat"><b>${m.lessonsDone.size}/${E.LESSONS.length}</b><span>lessons done (Python ${E.lessonsOf('P2').filter(l => m.lessonsDone.has(l.id)).length}/${E.lessonsOf('P2').length} · Paper 1 ${E.lessonsOf('P1').filter(l => m.lessonsDone.has(l.id)).length}/${E.lessonsOf('P1').length})</span></div></div>
       <div class="card"><h3>Study days, last 4 weeks</h3><div style="display:grid;grid-template-columns:repeat(14,1fr);gap:4px">${days.map(d => `<div title="${d}" style="aspect-ratio:1;border-radius:4px;background:${m.days.has(d) ? 'var(--pri)' : 'var(--bg3)'}"></div>`).join('')}</div><p class="small muted">No streaks: a missed day costs nothing except what you'd have learned.</p></div>
       <div class="card"><h3>Memory by topic</h3>${hbar(tops.map(t => ({ ...t, display: Math.round(t.value) + '%' })), { max: 100, labelWidth: 230, title: 'Memory by topic' })}<p class="small muted">Memory is confidence adjusted for time since the last review.</p></div>
       <div class="card"><h3>Milestones</h3><div class="grid g2">${ms.map(x => `<div class="mission ${x.ok ? 'done' : ''}" style="text-decoration:none"><span class="ck">${x.ok ? '✓' : ''}</span><span>${esc(x.t)}</span></div>`).join('')}</div></div>
-      <div class="card"><h3>Personal bests</h3><p>Debugging race: ${m.races.debug != null ? m.races.debug + ' s' : '—'} · Binary blitz: ${m.races['blitz:binary'] ?? '—'} · Cipher blitz: ${m.races['blitz:cipher'] ?? '—'} · Logic blitz: ${m.races['blitz:logic'] ?? '—'}</p></div>
-      <div class="card"><h3>Recent sessions</h3>${sess.length ? sess.map(s => `<div class="spread small"><span>${new Date(s.t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${esc(s.c)}</span><span>${s.v.n} questions · ${Math.round(s.v.acc * 100)}%</span></div>`).join('') : '<p class="muted">None yet.</p>'}</div>`);
+      <div class="card"><h3>Personal bests</h3><p>Debugging race: ${m.races.debug != null ? esc(m.races.debug) + ' s' : '—'} · Binary blitz: ${esc(m.races['blitz:binary'] ?? '—')} · Cipher blitz: ${esc(m.races['blitz:cipher'] ?? '—')} · Logic blitz: ${esc(m.races['blitz:logic'] ?? '—')}</p></div>
+      <div class="card"><h3>Recent sessions</h3>${sess.length ? sess.map(s => `<div class="spread small"><span>${new Date(s.t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${esc(s.c)}</span><span>${num(s.v && s.v.n)} questions · ${Math.round(num(s.v && s.v.acc) * 100)}%</span></div>`).join('') : '<p class="muted">None yet.</p>'}</div>`);
   }
 
   // ---------- Settings ----------

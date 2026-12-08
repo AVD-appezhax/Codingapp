@@ -213,6 +213,7 @@ input.blank.right{border-color:var(--pri);background:var(--ok2)}input.blank.wron
 .ubanner button{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35);min-height:38px;font-size:.8rem;padding:.3em .8em}
 .u0 .ubanner{background:var(--pri)}.u1 .ubanner{background:var(--sky)}.u2 .ubanner{background:#7a3fd0}.u3 .ubanner{background:#c2410c}.u4 .ubanner{background:#0f766e}.u5 .ubanner{background:#be185d}
 .path{display:flex;flex-direction:column;align-items:center;gap:6px;padding:44px 0 8px}
+.also{margin:8px 0 0}
 .node{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink2);transform:translateX(var(--x));position:relative;width:150px}
 .node .disc{width:72px;height:66px;border-radius:50%;display:grid;place-items:center;background:var(--bg3);border-bottom:7px solid var(--line-d);color:var(--ink3);font-weight:900;font-size:1.3rem;transition:transform .05s}
 .node:active .disc{transform:translateY(3px);border-bottom-width:4px}
@@ -2602,70 +2603,85 @@ window.LAB = [
 
 </script>
 <script>/* data/course.js */
-// Course path for 1CP2. Python first, with Paper 1 theory interleaved, so both papers progress together.
+// Course for 1CP2, in two tracks that share one engine:
+//  - track "P2": Python for Paper 2. It follows the 20 "Coding from zero" starters (data/zero.js) and is shown on Learn.
+//  - track "P1": Paper 1 theory (topics 1-5), one or two units per topic in specification order. Shown on the Paper 1 tab.
+// Lessons marked paper:"both" teach a topic 1 (Paper 1) statement through Python, so they live in the P2 track;
+// the P1 path links to them (see bothLinks in js/views.js) and their P1 statements are credited through LESSONS_OF.
+// Lesson ids (L01-L45) never change: they are stored in users' event logs and synced between devices.
+// Today's sessions alternate between the tracks (ENGINE.nextLesson), following the focus setting.
 // Each lesson teaches its statements (learn cards), checks them, and mixes in older statements (interleaving).
 // stage: 1 Beginner, 2 Basic application, 3 Intermediate, 4 Exam standard, 5 Grade 8-9 challenge.
 window.COURSE = [
- {unit:"Start here", stage:1, lessons:[
+ // ---------- Python (Paper 2) ----------
+ {unit:"Start here", stage:1, track:"P2", lessons:[
   {id:"L01", title:"Your first real programs", c:["6.1.2","6.4.1"], paper:"P2"},
   {id:"L02", title:"Data types and variables", c:["6.3.1","6.3.2"], paper:"P2"},
-  {id:"L03", title:"Arithmetic: //, % and **", c:["6.5.1","1.2.3"], paper:"both"},
-  {id:"L04", title:"Why binary?", c:["2.1.1","2.1.3"], paper:"P1"}
+  {id:"L03", title:"Arithmetic: //, % and **", c:["6.5.1","1.2.3"], paper:"both"}
  ]},
- {unit:"Making decisions", stage:2, lessons:[
+ {unit:"Making decisions", stage:2, track:"P2", lessons:[
   {id:"L05", title:"Comparisons", c:["6.5.2"], paper:"P2"},
-  {id:"L06", title:"and, or, not", c:["6.5.3"], paper:"P2"},
-  {id:"L07", title:"Truth tables", c:["1.3.1"], paper:"P1"},
-  {id:"L08", title:"Hexadecimal", c:["2.1.6"], paper:"P1"}
+  {id:"L06", title:"and, or, not", c:["6.5.3"], paper:"P2"}
  ]},
- {unit:"Loops and algorithms", stage:2, lessons:[
+ {unit:"Loops and program structure", stage:2, track:"P2", lessons:[
   {id:"L09", title:"Sequence, selection, repetition, iteration", c:["6.2.2","1.2.1"], paper:"both"},
   {id:"L10", title:"Parts of a program", c:["6.2.1"], paper:"P2"},
-  {id:"L11", title:"Trace tables", c:["1.2.4"], paper:"P1"},
-  {id:"L12", title:"Flowcharts and pseudocode to Python", c:["6.1.3"], paper:"P2"},
-  {id:"L13", title:"Inside the CPU", c:["3.1.1"], paper:"P1"}
+  {id:"L12", title:"Flowcharts and pseudocode to Python", c:["6.1.3"], paper:"P2"}
  ]},
- {unit:"Errors and testing", stage:3, lessons:[
+ {unit:"Errors and testing", stage:3, track:"P2", lessons:[
   {id:"L14", title:"Syntax, logic and runtime errors", c:["1.2.5","6.1.5"], paper:"both"},
   {id:"L15", title:"Test data and evaluating programs", c:["6.1.6","1.2.7"], paper:"both"},
   {id:"L16", title:"Validation", c:["6.4.3"], paper:"P2"},
-  {id:"L17", title:"Readable code", c:["6.1.4"], paper:"P2"},
-  {id:"L18", title:"Robust software", c:["3.2.3"], paper:"P1"}
+  {id:"L17", title:"Readable code", c:["6.1.4"], paper:"P2"}
  ]},
- {unit:"Data structures and strings", stage:3, lessons:[
+ {unit:"Data structures and strings", stage:3, track:"P2", lessons:[
   {id:"L19", title:"Arrays, records and 2D lists", c:["1.2.2"], paper:"both"},
-  {id:"L20", title:"String manipulation", c:["6.3.3"], paper:"P2"},
-  {id:"L21", title:"7-bit ASCII", c:["2.2.1"], paper:"P1"},
-  {id:"L22", title:"Two's complement", c:["2.1.2"], paper:"P1"},
-  {id:"L23", title:"Binary addition, shifts and overflow", c:["2.1.4","2.1.5","2.2.4"], paper:"P1"}
+  {id:"L20", title:"String manipulation", c:["6.3.3"], paper:"P2"}
  ]},
- {unit:"Subprograms", stage:3, lessons:[
+ {unit:"Subprograms", stage:3, track:"P2", lessons:[
   {id:"L24", title:"Why subprograms?", c:["1.1.2","6.6.1"], paper:"both"},
   {id:"L25", title:"Functions and procedures", c:["6.6.2"], paper:"P2"},
   {id:"L26", title:"Local vs global", c:["6.6.3"], paper:"P2"},
-  {id:"L27", title:"Decomposition and abstraction", c:["1.1.1","6.1.1"], paper:"both"},
-  {id:"L28", title:"Operating systems and utilities", c:["3.2.1","3.2.2"], paper:"P1"}
+  {id:"L27", title:"Decomposition and abstraction", c:["1.1.1","6.1.1"], paper:"both"}
  ]},
- {unit:"Files and data", stage:4, lessons:[
+ {unit:"Files and authentication", stage:4, track:"P2", lessons:[
   {id:"L29", title:"CSV files", c:["6.4.2"], paper:"P2"},
+  {id:"L35", title:"Authentication", c:["6.4.4"], paper:"P2"}
+ ]},
+
+ // ---------- Paper 1 theory ----------
+ {unit:"Topic 1: Computational thinking", stage:2, track:"P1", topic:"1", lessons:[
+  {id:"L11", title:"Trace tables", c:["1.2.4"], paper:"P1"},
+  {id:"L34", title:"Searching and sorting", c:["1.2.6"], paper:"P1"},
+  {id:"L07", title:"Truth tables", c:["1.3.1"], paper:"P1"}
+ ]},
+ {unit:"Topic 2: Binary and hexadecimal", stage:2, track:"P1", topic:"2", lessons:[
+  {id:"L04", title:"Why binary?", c:["2.1.1","2.1.3"], paper:"P1"},
+  {id:"L22", title:"Two's complement", c:["2.1.2"], paper:"P1"},
+  {id:"L23", title:"Binary addition, shifts and overflow", c:["2.1.4","2.1.5","2.2.4"], paper:"P1"},
+  {id:"L08", title:"Hexadecimal", c:["2.1.6"], paper:"P1"}
+ ]},
+ {unit:"Topic 2: Representing data", stage:3, track:"P1", topic:"2", lessons:[
+  {id:"L21", title:"7-bit ASCII", c:["2.2.1"], paper:"P1"},
   {id:"L30", title:"Images and sound", c:["2.2.2","2.2.3"], paper:"P1"},
   {id:"L31", title:"Units and file sizes", c:["2.3.1"], paper:"P1"},
-  {id:"L32", title:"Compression", c:["2.3.2"], paper:"P1"},
-  {id:"L33", title:"Storage and embedded systems", c:["3.1.2","3.1.3"], paper:"P1"}
+  {id:"L32", title:"Compression", c:["2.3.2"], paper:"P1"}
  ]},
- {unit:"Algorithms for the exam", stage:4, lessons:[
-  {id:"L34", title:"Searching and sorting", c:["1.2.6"], paper:"P1"},
-  {id:"L35", title:"Authentication", c:["6.4.4"], paper:"P2"},
+ {unit:"Topic 3: Computers", stage:3, track:"P1", topic:"3", lessons:[
+  {id:"L13", title:"Inside the CPU", c:["3.1.1"], paper:"P1"},
+  {id:"L33", title:"Storage and embedded systems", c:["3.1.2","3.1.3"], paper:"P1"},
+  {id:"L28", title:"Operating systems and utilities", c:["3.2.1","3.2.2"], paper:"P1"},
+  {id:"L18", title:"Robust software", c:["3.2.3"], paper:"P1"},
   {id:"L36", title:"Languages and translators", c:["3.3.1","3.3.2"], paper:"P1"}
  ]},
- {unit:"Networks", stage:4, lessons:[
+ {unit:"Topic 4: Networks", stage:4, track:"P1", topic:"4", lessons:[
   {id:"L37", title:"Why networks, LAN and WAN", c:["4.1.1","4.1.2"], paper:"P1"},
   {id:"L38", title:"The internet and topologies", c:["4.1.3","4.1.8"], paper:"P1"},
   {id:"L39", title:"Wired, wireless and speeds", c:["4.1.4","4.1.5"], paper:"P1"},
   {id:"L40", title:"Protocols and the TCP/IP model", c:["4.1.6","4.1.7"], paper:"P1"},
   {id:"L41", title:"Network security", c:["4.2.1"], paper:"P1"}
  ]},
- {unit:"Issues and impact", stage:4, lessons:[
+ {unit:"Topic 5: Issues and impact", stage:4, track:"P1", topic:"5", lessons:[
   {id:"L42", title:"Environmental issues", c:["5.1.1"], paper:"P1"},
   {id:"L43", title:"Personal data and AI", c:["5.2.1","5.2.2"], paper:"P1"},
   {id:"L44", title:"Intellectual property", c:["5.2.3"], paper:"P1"},
@@ -3153,7 +3169,7 @@ window.REF = {
   function load() {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (raw) { S.dev = raw.dev; S.events = raw.events || []; Object.assign(S.settings, raw.settings || {}); seq = raw.seq || 0; }
+      if (raw) { S.dev = typeof raw.dev === 'string' ? raw.dev : ''; S.events = (raw.events || []).filter(validEvent); Object.assign(S.settings, cleanSettings(raw.settings)); seq = raw.seq || 0; }
     } catch (e) { console.warn('progress load failed', e); }
     if (!S.dev) S.dev = 'd' + rid();
     S.events.sort((a, b) => a.t - b.t); S.byId = new Set(S.events.map(e => e.i));
@@ -3175,9 +3191,36 @@ window.REF = {
     S.events.push(e); S.byId.add(e.i); saveLocal(); SYNC.queue(e); emit();
     return e;
   }
+  // Events and settings from other devices, sync codes and backup files are untrusted: anyone with a sync code
+  // can write to it. Only known event types with the expected field types are merged, and settings are whitelisted.
+  const TYPES = new Set(['a', 'study', 'lesson', 'race', 'sess']);
+  const fin = v => typeof v === 'number' && isFinite(v);
+  const optStr = v => v == null || (typeof v === 'string' && v.length <= 200);
+  const optNum = v => v == null || fin(v);
+  const optFlag = v => v == null || typeof v === 'boolean' || fin(v);
+  function validEvent(e) {
+    if (!e || typeof e !== 'object' || typeof e.i !== 'string' || !e.i || e.i.length > 80 || !fin(e.t) || !TYPES.has(e.y)) return false;
+    if (!optStr(e.c) || !optStr(e.s) || !optStr(e.k) || !optStr(e.m) || !optNum(e.o) || !optNum(e.d) || !optFlag(e.h) || !optFlag(e.x) || !optFlag(e.f)) return false;
+    if (e.r != null && !(Array.isArray(e.r) && e.r.every(x => typeof x === 'string'))) return false;
+    if (e.y === 'race') return typeof e.c === 'string' && fin(e.v);
+    if (e.y === 'sess') return !!e.v && typeof e.v === 'object' && fin(e.v.n) && fin(e.v.acc) && optNum(e.v.min);
+    return e.v == null || typeof e.v === 'string' || fin(e.v);
+  }
+  const SETTINGS = {
+    theme: v => ['auto', 'light', 'dark'].includes(v), minutes: v => [5, 10, 20, 30].includes(v), focus: v => ['balanced', 'P1', 'P2'].includes(v),
+    xpGoal: v => [10, 20, 30, 50].includes(v), level: v => ['zero', 'some', 'py'].includes(v), skipZero: v => typeof v === 'boolean',
+    sound: v => typeof v === 'boolean', onboarded: v => typeof v === 'boolean', examDate: v => v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)), updated: fin
+  };
+  const SKEW = 5 * 60e3; // a device clock may run a little fast, but a far-future 'updated' must not win forever
+  function cleanSettings(s) {
+    const o = {}; if (!s || typeof s !== 'object') return o;
+    for (const k in SETTINGS) if (Object.prototype.hasOwnProperty.call(s, k) && SETTINGS[k](s[k])) o[k] = s[k];
+    if (o.updated != null) o.updated = Math.min(o.updated, Date.now() + SKEW);
+    return o;
+  }
   function merge(list) {
     let n = 0;
-    for (const e of list || []) if (e && e.i && typeof e.t === 'number' && !S.byId.has(e.i)) { S.events.push(e); S.byId.add(e.i); n++; }
+    for (const e of list || []) if (validEvent(e) && !S.byId.has(e.i)) { S.events.push(e); S.byId.add(e.i); n++; }
     if (n) { S.events.sort((a, b) => a.t - b.t); saveLocal(); emit(); }
     return n;
   }
@@ -3212,7 +3255,7 @@ window.REF = {
             // v:1 documents belong to the old 4CP0 version of this app (different statement numbers): ignore them
             if (d.id !== SET_DOC && b.v !== 2) continue;
             if (Array.isArray(b.e)) { const l = b.e.map(unpack); l.forEach(x => this.cloud.add(x.i)); merge(l); }
-            if (d.id === SET_DOC && b.s && !loaded && b.s.updated > (S.settings.updated || 0)) { Object.assign(S.settings, b.s); saveLocal(); emit(); }
+            if (d.id === SET_DOC && b.s && !loaded) { const rs = cleanSettings(b.s); if ((rs.updated || 0) > (S.settings.updated || 0)) { Object.assign(S.settings, rs); saveLocal(); emit(); } }
           }
           if (!snap.metadata.fromCache) { clearTimeout(timeout); if (!loaded) { loaded = true; this.pushAll(); } S.sync.status = 'Synced across your devices'; S.sync.last = Date.now(); emit(); }
         }, err => { clearTimeout(timeout); S.sync.status = 'Sync stopped (' + err.code + '). Progress is still saved on this device.'; emit(); });
@@ -3338,8 +3381,8 @@ window.REF = {
         const remote = d.e.map(unpack), ids = new Set(remote.map(x => x.i));
         this.added = merge(remote);
         let push = S.events.some(x => !ids.has(x.i));
-        const ru = (d.s && d.s.updated) || 0, lu = S.settings.updated || 0;
-        if (ru > lu) { Object.assign(S.settings, d.s); saveLocal(); emit(); } else if (lu > ru) push = true;
+        const rs = cleanSettings(d.s), ru = rs.updated || 0, lu = S.settings.updated || 0;
+        if (ru > lu) { Object.assign(S.settings, rs); saveLocal(); emit(); } else if (lu > ru) push = true;
         if (push) await this.req('PUT', this.base() + '/' + this.id, this.body());
         S.sync.status = 'Synced across your devices (sync code)'; S.sync.last = Date.now(); emit();
       } catch (e) {
@@ -3360,7 +3403,7 @@ window.REF = {
   function unpack(a) { if (!Array.isArray(a)) return a; const e = {}; F.forEach((f, i) => { if (a[i] !== null && a[i] !== undefined) e[f] = a[i]; }); return e; }
   function month(t) { const d = new Date(t); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0'); }
 
-  window.STORE = { S, load, add, merge, setSetting, exportJSON, importJSON, reset, on: f => S.listeners.push(f), SYNC, CODE, pack, unpack };
+  window.STORE = { S, validEvent, cleanSettings, load, add, merge, setSetting, exportJSON, importJSON, reset, on: f => S.listeners.push(f), SYNC, CODE, pack, unpack };
 })();
 
 </script>
@@ -3376,10 +3419,18 @@ window.REF = {
   const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const topicOf = id => id.split('.')[0];
   // the beginner track (data/zero.js) comes first as its own unit; it can be switched off for people who already code
-  const ZUNIT = { unit: 'Coding from zero', stage: 0, zero: true, lessons: (window.ZERO || []).map(z => ({ id: z.id, title: z.title, c: z.c, paper: 'P2', goal: z.goal, steps: z.steps, zero: true })) };
-  const UNITS = (ZUNIT.lessons.length ? [ZUNIT] : []).concat(COURSE);
-  const LESSONS = []; UNITS.forEach(u => u.lessons.forEach(l => LESSONS.push(Object.assign({ unit: u.unit, stage: u.stage }, l))));
-  const lessonNo = l => l.zero ? 'Starter ' + +l.id.slice(1) : 'Lesson ' + +l.id.slice(1);
+  // Two tracks: P2 (the starters, then Python) is shown on Learn; P1 (Paper 1 theory) on the Paper 1 tab.
+  const ZUNIT = { unit: 'Coding from zero', stage: 0, zero: true, track: 'P2', lessons: (window.ZERO || []).map(z => ({ id: z.id, title: z.title, c: z.c, paper: 'P2', goal: z.goal, steps: z.steps, zero: true })) };
+  const UNITS = (ZUNIT.lessons.length ? [ZUNIT] : []).concat(COURSE.map(u => Object.assign({ track: 'P2' }, u)));
+  const TRACKS = ['P2', 'P1'];
+  const unitsOf = track => UNITS.filter(u => u.track === track);
+  const LESSONS = []; UNITS.forEach(u => u.lessons.forEach(l => LESSONS.push(Object.assign({ unit: u.unit, stage: u.stage, track: u.track }, l))));
+  const LESSON_IDS = new Set(LESSONS.map(l => l.id));
+  const lessonsOf = track => LESSONS.filter(l => l.track === track);
+  // display numbers count within a track; ids (L01-L45, Z01-Z20) stay fixed because they are stored in event logs
+  const TRACK_NO = {}; TRACKS.forEach(t => lessonsOf(t).filter(l => !l.zero).forEach((l, i) => (TRACK_NO[l.id] = i + 1)));
+  const lessonNo = l => l.zero ? 'Starter ' + +l.id.slice(1) : (l.track === 'P1' ? 'Paper 1 · Lesson ' : 'Python · Lesson ') + TRACK_NO[l.id];
+  const lessonShort = l => l.zero ? 'S' + +l.id.slice(1) : (l.track === 'P1' ? 'P1-' : 'Py') + TRACK_NO[l.id];
   const skipZero = () => !!(window.STORE.S.settings && window.STORE.S.settings.skipZero);
   const LESSONS_OF = {}; LESSONS.forEach(l => l.c.forEach(c => (LESSONS_OF[c] = LESSONS_OF[c] || []).push(l.id)));
 
@@ -3395,8 +3446,8 @@ window.REF = {
     for (const e of events) {
       days.add(dayKey(e.t)); lastActivity = Math.max(lastActivity, e.t);
       if (e.y === 'study') { const s = st[e.c]; if (s) { s.studied = true; if (!s.firstT) s.firstT = e.t; } continue; }
-      if (e.y === 'lesson') { lessonsDone.add(e.c); continue; }
-      if (e.y === 'race') { const b = races[e.c]; if (!b || better(e.c, e.v, b)) races[e.c] = e.v; continue; }
+      if (e.y === 'lesson') { if (LESSON_IDS.has(e.c)) lessonsDone.add(e.c); continue; }
+      if (e.y === 'race') { if (typeof e.c !== 'string' || typeof e.v !== 'number' || !isFinite(e.v)) continue; const b = races[e.c]; if (b == null || better(e.c, e.v, b)) races[e.c] = e.v; continue; }
       if (e.y === 'sess') { sessions.push(e); continue; }
       if (e.y !== 'a') continue;
       attempts++;
@@ -3525,7 +3576,17 @@ window.REF = {
     return m;
   }
   function paperOk(id, focus) { const p = BY_ID[id].paper; if (focus === 'P1' || focus === 'P2') return p === focus; return true; }
-  function nextLesson(m) { return LESSONS.find(l => !m.lessonsDone.has(l.id) && !(l.zero && skipZero())) || null; }
+  // next lesson in one track, or (no track) across both: the starters first, then whichever track is
+  // proportionally further behind, so Python and Paper 1 theory grow together. Ties go to Python.
+  function nextLesson(m, track) {
+    const open = l => !m.lessonsDone.has(l.id) && !(l.zero && skipZero());
+    if (track) return lessonsOf(track).find(open) || null;
+    const z = LESSONS.find(l => l.zero && open(l)); if (z) return z;
+    const frac = t => { const ls = lessonsOf(t).filter(l => !l.zero); return ls.filter(l => m.lessonsDone.has(l.id)).length / ls.length; };
+    const order = frac('P1') < frac('P2') ? ['P1', 'P2'] : ['P2', 'P1'];
+    for (const t of order) { const l = lessonsOf(t).find(open); if (l) return l; }
+    return null;
+  }
   // a lesson as player tasks. Beginner lessons are their own step-by-step sequence.
   function zeroItem(l, st, i) {
     const key = 'zero:' + l.id + ':' + i, base = { key, c: l.id, zero: true, lvl: 1 };
@@ -3605,10 +3666,10 @@ window.REF = {
     return { q, notes, minutes, focus };
   }
   function nextLessonFor(m, focus) {
-    const open = l => !m.lessonsDone.has(l.id) && !(l.zero && skipZero());
     // a complete beginner does the starter lessons first, whatever the focus: Paper 1 algorithms need them too
-    const z = LESSONS.find(l => l.zero && open(l)); if (z) return z;
-    return LESSONS.find(l => open(l) && (focus !== 'P2' || l.paper !== 'P1') && (focus !== 'P1' || l.paper !== 'P2')) || LESSONS.find(open) || null;
+    const z = LESSONS.find(l => l.zero && !m.lessonsDone.has(l.id) && !skipZero()); if (z) return z;
+    if (focus === 'P1' || focus === 'P2') return nextLesson(m, focus) || nextLesson(m);
+    return nextLesson(m);
   }
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -3700,7 +3761,7 @@ window.REF = {
     return ITEMS.filter(x => m.st[x.id].status === 'mastered').length >= 15;
   }
 
-  window.ENGINE = { pace, examTime, UNITS, lessonNo, lessonTasks, zeroItem, xpOf, xpSince, dayStart, skipZero, DAY, ITEMS, BY_ID, LESSONS, LESSONS_OF, RETRIEVAL, model, build, status, memory, credit, priority, stats, itemsOf, pickItems, buildSession, practiceSet, missions, weekly, milestones, unlocked, topicOf, dayKey, repeatedMis, shuffle, cost, nextLesson };
+  window.ENGINE = { TRACKS, unitsOf, lessonsOf, lessonShort, nextLessonFor, pace, examTime, UNITS, lessonNo, lessonTasks, zeroItem, xpOf, xpSince, dayStart, skipZero, DAY, ITEMS, BY_ID, LESSONS, LESSONS_OF, RETRIEVAL, model, build, status, memory, credit, priority, stats, itemsOf, pickItems, buildSession, practiceSet, missions, weekly, milestones, unlocked, topicOf, dayKey, repeatedMis, shuffle, cost, nextLesson };
 })();
 
 </script>
@@ -4369,7 +4430,7 @@ window.REF = {
     const quip = acc >= 0.85 ? 'Strong session. The examiner would be nervous.' : acc >= 0.6 ? 'Solid work. The ones you missed will come back at the right time.' : res.length ? 'Tough one, and that is fine: difficulty now means you remember it later.' : 'Nothing answered this time.';
     const m = after, nxt = window.VIEWS.nextTask(m);
     const xp = window.STORE.S.events.filter(e => e.t >= P.t0).reduce((a, e) => a + E.xpOf(e), 0);
-    const goal = window.STORE.S.settings.xpGoal || 30, todayXp = E.xpSince(E.dayStart(Date.now()));
+    const goal = (typeof window.STORE.S.settings.xpGoal === 'number' && window.STORE.S.settings.xpGoal > 0 ? window.STORE.S.settings.xpGoal : 30), todayXp = E.xpSince(E.dayStart(Date.now()));
     const lessons = P.lessonsFinished || [];
     const title = lessons.length ? (lessons.length > 1 ? 'Lessons complete!' : 'Lesson complete!') : P.opts.kind === 'race' || P.opts.kind === 'blitz' ? 'Time!' : 'Session complete!';
     $('#main').innerHTML = `<div class="done-hero">${window.UI.mascot(acc >= 0.6 || !res.length ? 'cheer' : 'happy', 120)}<h1>${title}</h1>${lessons.map(l => `<p class="muted">${E.lessonNo(l)}: ${esc(l.title)}</p>`).join('')}<p>${quip}</p></div>${raceLine}
@@ -4393,7 +4454,8 @@ window.REF = {
 (function () {
   const { esc, $, $$, md, inline, editor, consoleBox, runInteractive, hbar, toast, ICONS, mascot } = window.UI;
   const lessonById = id => E.LESSONS.find(l => l.id === id);
-  const lessonShort = id => (id[0] === 'Z' ? 'S' : '') + +id.slice(1); // S3 = starter lesson 3
+  const lessonShort = id => { const l = lessonById(id); return l ? E.lessonShort(l) : id; }; // S3 starter 3, Py3 Python lesson 3, P1-3 Paper 1 lesson 3
+  const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d; // numbers from synced data, never markup
   const E = window.ENGINE, C = window.C, S = window.STORE.S, SPEC = window.SPEC, EXAM = window.EXAM, LAB = window.LAB;
   const TOPICS = SPEC.topics;
   const STATUS_LABEL = { mastered: 'Mastered', learning: 'Learning', struggling: 'Struggling', not: 'Not started' };
@@ -4410,7 +4472,7 @@ window.REF = {
   function nextTask(m) {
     const strug = E.ITEMS.filter(x => m.st[x.id].status === 'struggling');
     const due = E.ITEMS.filter(x => m.st[x.id].isDue);
-    const nl = E.nextLesson(m);
+    const nl = E.nextLessonFor(m, S.settings.focus || 'balanced');
     if (strug.length) return { title: `Rebuild ${strug[0].id} ${C[strug[0].id].t}`, why: `${strug.length} statement${strug.length > 1 ? 's are' : ' is'} below 50% or showing a repeated mistake. A session starts by re-teaching it.`, href: '#/go', cta: 'Continue' };
     if (due.length >= 3 || (due.length && !nl)) return { title: `Review ${due.length} due statement${due.length > 1 ? 's' : ''}`, why: 'Reviewing just before you would forget is the most efficient revision there is.', href: '#/go', cta: 'Continue' };
     if (nl) return { title: `${E.lessonNo(nl)}: ${nl.title}`, why: nl.zero ? nl.goal : `${nl.unit}. Covers ${nl.c.join(', ')}.${due.length ? ` Plus ${due.length} quick review${due.length > 1 ? 's' : ''}.` : ''}`, href: '#/go', cta: 'Continue', lesson: nl };
@@ -4424,8 +4486,8 @@ window.REF = {
     const counts = { mastered: 0, learning: 0, struggling: 0, not: 0 }; E.ITEMS.forEach(x => counts[st[x.id].status]++);
     const due = E.ITEMS.filter(x => st[x.id].isDue).length;
     const mis = E.missions(now), wk = E.weekly(now, m);
-    const mins = S.settings.minutes || 10, focus = S.settings.focus || 'balanced';
-    const goal = S.settings.xpGoal || 30, xpToday = E.xpSince(E.dayStart(now));
+    const mins = num(S.settings.minutes) || 10, focus = ['P1', 'P2'].includes(S.settings.focus) ? S.settings.focus : 'balanced';
+    const goal = num(S.settings.xpGoal) || 30, xpToday = E.xpSince(E.dayStart(now));
     const ex = Math.ceil((E.examTime() - now) / E.DAY);
     // this week Monday..Sunday: which days had any study (no streak, nothing is lost by a gap)
     const d = new Date(now), mon = E.dayStart(now) - ((d.getDay() + 6) % 7) * E.DAY;
@@ -4454,10 +4516,10 @@ window.REF = {
         <div class="card"><h3>This week's challenge</h3><p>${esc(wk.text)}</p><div class="bar"><i style="width:${wk.have / wk.goal * 100}%"></i></div><p class="small muted">${wk.have}/${wk.goal} · resets ${wk.ends.toLocaleDateString('en-GB', { weekday: 'long' })}</p></div>
       </div>
       <h3 style="margin-top:18px">Quick games</h3><div class="games">
-        <a class="btn" href="#/race/debug"><span class="e">🐞</span>Debugging race${m.races.debug != null ? `<span class="muted small">best ${m.races.debug}s</span>` : ''}</a>
-        <a class="btn" href="#/blitz/binary"><span class="e">⚡</span>Binary blitz${m.races['blitz:binary'] != null ? `<span class="muted small">best ${m.races['blitz:binary']}</span>` : ''}</a>
-        <a class="btn" href="#/blitz/cipher"><span class="e">🔐</span>Cipher blitz${m.races['blitz:cipher'] != null ? `<span class="muted small">best ${m.races['blitz:cipher']}</span>` : ''}</a>
-        <a class="btn" href="#/blitz/logic"><span class="e">🔌</span>Logic blitz${m.races['blitz:logic'] != null ? `<span class="muted small">best ${m.races['blitz:logic']}</span>` : ''}</a>
+        <a class="btn" href="#/race/debug"><span class="e">🐞</span>Debugging race${m.races.debug != null ? `<span class="muted small">best ${esc(m.races.debug)}s</span>` : ''}</a>
+        <a class="btn" href="#/blitz/binary"><span class="e">⚡</span>Binary blitz${m.races['blitz:binary'] != null ? `<span class="muted small">best ${esc(m.races['blitz:binary'])}</span>` : ''}</a>
+        <a class="btn" href="#/blitz/cipher"><span class="e">🔐</span>Cipher blitz${m.races['blitz:cipher'] != null ? `<span class="muted small">best ${esc(m.races['blitz:cipher'])}</span>` : ''}</a>
+        <a class="btn" href="#/blitz/logic"><span class="e">🔌</span>Logic blitz${m.races['blitz:logic'] != null ? `<span class="muted small">best ${esc(m.races['blitz:logic'])}</span>` : ''}</a>
         <a class="btn" href="#/surprise"><span class="e">🎲</span>Surprise question</a>
         <a class="btn" href="#/lab"><span class="e">🐍</span>Python lab</a></div>
       <p class="small muted">${esc(S.sync.status)} · XP: 10 for a correct answer (less with a hint), 15 for finishing a lesson.</p>`);
@@ -4482,7 +4544,7 @@ window.REF = {
     }
   }
   function go() {
-    const m = E.model(), mins = S.settings.minutes || 10, focus = S.settings.focus || 'balanced';
+    const m = E.model(), mins = num(S.settings.minutes) || 10, focus = ['P1', 'P2'].includes(S.settings.focus) ? S.settings.focus : 'balanced';
     const s = E.buildSession(mins, focus, m, { mobile: mobile() });
     if (s.notes.length) toast(s.notes[0], 4000);
     window.PLAYER.start(s.q, { title: `${mins}-minute session`, minutes: mins, kind: 'session' });
@@ -4495,31 +4557,47 @@ window.REF = {
     star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
     check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
   };
-  function learn() {
-    const m = E.model(), nl = E.nextLesson(m), skip = E.skipZero();
-    const stageNames = ['Absolute beginner', 'Beginner', 'Basic application', 'Intermediate', 'Exam standard', 'Grade 8–9'];
-    const OFF = [0, 52, 78, 52, 0, -52, -78, -52];
-    set(`<h1>Learn</h1><p class="muted">${E.LESSONS.length} lessons in order. Theory and Python are mixed so both papers grow together. Nothing is locked: tap any lesson to open it.</p>
-      ${E.UNITS.map((u, ui) => {
-        const done = u.lessons.filter(l => m.lessonsDone.has(l.id)).length;
-        if (u.zero && skip) return `<section class="unit u0"><div class="ubanner"><div><small>Unit ${ui + 1} · ${stageNames[u.stage]}</small><b>${esc(u.unit)}</b></div><button id="unskip">Turn back on</button></div><p class="small muted">Skipped because you said you can already write Python. ${done}/${u.lessons.length} done.</p></section>`;
-        return `<section class="unit u${ui % 6}"><div class="ubanner"><div><small>Unit ${ui + 1} · ${stageNames[u.stage]}</small><b>${esc(u.unit)}</b></div>${u.zero && !done ? '<button id="skipz">I know Python: skip</button>' : `<span class="cnt">${done}/${u.lessons.length}</span>`}</div>
+  const STAGE_NAMES = ['Absolute beginner', 'Beginner', 'Basic application', 'Intermediate', 'Exam standard', 'Grade 8–9'];
+  const OFF = [0, 52, 78, 52, 0, -52, -78, -52];
+  // one track's units as a winding path of lesson nodes (Learn and Paper 1 use the same one)
+  function renderPath(units, m, nl, extra = () => '') {
+    const skip = E.skipZero();
+    return units.map((u, ui) => {
+      const done = u.lessons.filter(l => m.lessonsDone.has(l.id)).length;
+      if (u.zero && skip) return `<section class="unit u0"><div class="ubanner"><div><small>Unit ${ui + 1} · ${STAGE_NAMES[u.stage]}</small><b>${esc(u.unit)}</b></div><button id="unskip">Turn back on</button></div><p class="small muted">Skipped because you said you can already write Python. ${done}/${u.lessons.length} done.</p></section>`;
+      return `<section class="unit u${ui % 6}"><div class="ubanner"><div><small>Unit ${ui + 1} · ${STAGE_NAMES[u.stage]}</small><b>${esc(u.unit)}</b></div>${u.zero && !done ? '<button id="skipz">I know Python: skip</button>' : `<span class="cnt">${done}/${u.lessons.length}</span>`}</div>
         <div class="path">${u.lessons.map((l, i) => {
           const isDone = m.lessonsDone.has(l.id), cur = nl && nl.id === l.id;
           const icon = isDone ? NODE_ICON.check : cur ? NODE_ICON.star : l.zero || l.paper === 'P2' ? NODE_ICON.code : NODE_ICON.book;
-          return `<a class="node ${isDone ? 'done' : cur ? 'cur' : ''}" href="#/lesson/${l.id}" style="--x:${OFF[i % OFF.length]}px" aria-label="${esc(E.lessonNo(l) + ': ' + l.title + (isDone ? ', done' : cur ? ', next' : ''))}">${cur ? '<span class="startb">Start</span>' : ''}<span class="disc">${icon}</span><span class="lbl">${esc(l.title)}</span></a>`;
-        }).join('')}</div></section>`;
-      }).join('')}`);
+          const full = Object.assign({}, l, { track: u.track });
+          return `<a class="node ${isDone ? 'done' : cur ? 'cur' : ''}" href="#/lesson/${l.id}" style="--x:${OFF[i % OFF.length]}px" aria-label="${esc(E.lessonNo(full) + ': ' + l.title + (isDone ? ', done' : cur ? ', next' : ''))}">${cur ? '<span class="startb">Start</span>' : ''}<span class="disc">${icon}</span><span class="lbl">${esc(l.title)}</span></a>`;
+        }).join('')}</div>${extra(u, m)}</section>`;
+    }).join('');
+  }
+  function scrollToCurrent() { const cur = $('.node.cur'); if (cur && cur.getBoundingClientRect().top > window.innerHeight * 0.7) cur.scrollIntoView({ block: 'center' }); }
+  function learn() {
+    const m = E.model(), nl = E.nextLesson(m, 'P2'), n = E.lessonsOf('P2').length;
+    set(`<h1>Learn Python</h1><p class="muted">The Python course for Paper 2: ${n} lessons, starting from zero. Nothing is locked: tap any lesson to open it.</p>
+      <div class="list"><a class="item" href="#/p1"><span class="grow"><b>Looking for Paper 1 theory?</b><br><span class="small muted">Binary, networks, the CPU, ethics and the other Paper 1 topics have their own lessons on the Paper 1 tab.</span></span>›</a></div>
+      ${renderPath(E.unitsOf('P2'), m, nl)}`);
     if ($('#skipz')) $('#skipz').onclick = () => { window.STORE.setSetting('skipZero', true); toast('Starter lessons skipped. Turn them back on here or in Settings.'); learn(); };
     if ($('#unskip')) $('#unskip').onclick = () => { window.STORE.setSetting('skipZero', false); learn(); };
-    const cur = $('.node.cur'); if (cur && cur.getBoundingClientRect().top > window.innerHeight * 0.7) cur.scrollIntoView({ block: 'center' });
+    scrollToCurrent();
+  }
+  // Python lessons that also teach a Paper 1 statement, listed under the matching Paper 1 topic
+  function bothLinks(u, m) {
+    if (!u.topic) return '';
+    const ls = E.lessonsOf('P2').filter(l => l.paper === 'both' && l.c.some(c => E.topicOf(c) === u.topic && E.BY_ID[c].paper === 'P1'));
+    if (!ls.length) return '';
+    return `<details class="also card"><summary>Also on Paper 1: ${ls.length} topic ${u.topic} lessons taught through Python</summary><div class="list">${ls.map(l => { const cs = l.c.filter(c => E.topicOf(c) === u.topic); return `<a class="item" href="#/lesson/${l.id}"><span class="dot ${m.lessonsDone.has(l.id) ? 'mastered' : ''}"></span><span class="grow"><b>${esc(l.title)}</b><br><span class="small muted">${E.lessonNo(l)} · ${cs.join(', ')}</span></span></a>`; }).join('')}</div></details>`;
   }
   function lesson(id) {
     const l = lessonById(id); if (!l) return notFound();
     const m = E.model(), done = m.lessonsDone.has(id);
     const kinds = l.zero ? l.steps.reduce((a, st) => (a[st.t] = (a[st.t] || 0) + 1, a), {}) : null;
     const KN = { read: 'explanations', run: 'examples to run', predict: 'predict the output', mcq: 'quick questions', fill: 'fill the gaps', code: 'write a program' };
-    set(`<p><a href="#/learn">← Learn</a></p><div class="hero">${mascot(done ? 'cheer' : 'happy', 96)}<div class="bubble"><div class="muted small">${esc(l.unit)} · ${E.lessonNo(l)}</div><h1>${esc(l.title)}</h1>${l.zero ? `<p>${esc(l.goal)}</p><p class="small muted">${Object.entries(kinds).map(([k, n]) => `${n} ${KN[k] || k}`).join(' · ')}</p>` : ''}${done ? '<p class="tag ok">Done</p>' : ''}</div></div>
+    const back = l.track === 'P1' ? '<a href="#/p1">← Paper 1</a>' : '<a href="#/learn">← Learn Python</a>';
+    set(`<p>${back}</p><div class="hero">${mascot(done ? 'cheer' : 'happy', 96)}<div class="bubble"><div class="muted small">${esc(l.unit)} · ${E.lessonNo(l)}</div><h1>${esc(l.title)}</h1>${l.zero ? `<p>${esc(l.goal)}</p><p class="small muted">${Object.entries(kinds).map(([k, n]) => `${n} ${KN[k] || k}`).join(' · ')}</p>` : ''}${done ? '<p class="tag ok">Done</p>' : ''}</div></div>
       <h3>${l.zero ? 'Counts towards these specification statements' : 'Specification statements in this lesson'}</h3>
       <div class="list">${l.c.map(c => `<a class="item" href="#/concept/${c}"><span class="dot ${m.st[c].status}"></span><span class="grow"><b>${c}</b> ${esc(C[c].t)}<br><span class="small muted">${esc(E.BY_ID[c].text)}</span></span></a>`).join('')}</div>
       <div class="sticky-actions"><button class="pri big" id="start">${done ? 'Do it again' : 'Start'}</button></div>`);
@@ -4570,6 +4648,9 @@ window.REF = {
     const p1errs = EXAM.errors.filter(e => e[0].startsWith('P1'));
     set(`<h1>Paper 1: Principles of Computer Science</h1>
       <div class="card tint"><p><b>${esc(P.time)} · ${P.marks} marks · ${esc(P.weight)} of the qualification.</b> ${esc(P.format || '')}</p><p class="small muted">From the specification. Topics 1 to 5, one question per topic, in a different order each year.</p></div>
+      <h2>Learn Paper 1</h2><p class="muted small">${E.lessonsOf('P1').length} theory lessons, topic by topic. Nothing is locked: tap any lesson to open it.</p>
+      <div id="p1path">${renderPath(E.unitsOf('P1'), m, E.nextLesson(m, 'P1'), bothLinks)}</div>
+      <h2 style="margin-top:20px">Practise Paper 1</h2>
       <div class="grid g2">
         <button class="pri big" id="mix">Mixed Paper 1 questions (12)</button>
         <button class="big" id="ext">6-mark extended answers (${writes.length})</button>
@@ -4580,6 +4661,7 @@ window.REF = {
       <details class="card"><summary>Flowchart symbols (Appendix 2)</summary><table><tbody>${window.REF.flowchart.map(c => `<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td></tr>`).join('')}</tbody></table></details>
       <details class="card"><summary>Every Paper 1 mistake in the examiner reports (${p1errs.length})</summary>${errList(p1errs)}</details>`);
     const all = P1_IDS();
+    scrollToCurrent();
     $('#mix').onclick = () => window.PLAYER.start(E.practiceSet(all, 12, m, { noCode: true, kinds: P1_KINDS, src: 'mixed' }), { title: 'Mixed Paper 1', kind: 'practice' });
     $('#ext').onclick = () => window.PLAYER.start(E.shuffle(writes).slice(0, 3).map(it => ({ type: 'item', it, src: 'exam' })), { title: 'Extended answers', kind: 'practice' });
     $('#calc').onclick = () => { const gs = []; for (const id in C) E.itemsOf(id).forEach(it => { if (it.k === 'gen' && !/trace/.test(it.g)) gs.push(it); }); window.PLAYER.start(E.shuffle(gs).slice(0, 10).map(it => ({ type: 'item', it, src: 'practice' })), { title: 'Calculation drills', kind: 'practice' }); };
@@ -4700,12 +4782,12 @@ window.REF = {
     const ms = E.milestones(m);
     const sess = m.sessions.slice(-8).reverse();
     set(`<h1>Progress</h1>
-      <div class="grid g3"><div class="stat"><b>${m.attempts}</b><span>questions answered</span></div><div class="stat"><b>${m.attempts ? Math.round(m.correct / m.attempts * 100) : 0}%</b><span>full-credit answers</span></div><div class="stat"><b>${m.lessonsDone.size}/${E.LESSONS.length}</b><span>lessons done</span></div></div>
+      <div class="grid g3"><div class="stat"><b>${m.attempts}</b><span>questions answered</span></div><div class="stat"><b>${m.attempts ? Math.round(m.correct / m.attempts * 100) : 0}%</b><span>full-credit answers</span></div><div class="stat"><b>${m.lessonsDone.size}/${E.LESSONS.length}</b><span>lessons done (Python ${E.lessonsOf('P2').filter(l => m.lessonsDone.has(l.id)).length}/${E.lessonsOf('P2').length} · Paper 1 ${E.lessonsOf('P1').filter(l => m.lessonsDone.has(l.id)).length}/${E.lessonsOf('P1').length})</span></div></div>
       <div class="card"><h3>Study days, last 4 weeks</h3><div style="display:grid;grid-template-columns:repeat(14,1fr);gap:4px">${days.map(d => `<div title="${d}" style="aspect-ratio:1;border-radius:4px;background:${m.days.has(d) ? 'var(--pri)' : 'var(--bg3)'}"></div>`).join('')}</div><p class="small muted">No streaks: a missed day costs nothing except what you'd have learned.</p></div>
       <div class="card"><h3>Memory by topic</h3>${hbar(tops.map(t => ({ ...t, display: Math.round(t.value) + '%' })), { max: 100, labelWidth: 230, title: 'Memory by topic' })}<p class="small muted">Memory is confidence adjusted for time since the last review.</p></div>
       <div class="card"><h3>Milestones</h3><div class="grid g2">${ms.map(x => `<div class="mission ${x.ok ? 'done' : ''}" style="text-decoration:none"><span class="ck">${x.ok ? '✓' : ''}</span><span>${esc(x.t)}</span></div>`).join('')}</div></div>
-      <div class="card"><h3>Personal bests</h3><p>Debugging race: ${m.races.debug != null ? m.races.debug + ' s' : '—'} · Binary blitz: ${m.races['blitz:binary'] ?? '—'} · Cipher blitz: ${m.races['blitz:cipher'] ?? '—'} · Logic blitz: ${m.races['blitz:logic'] ?? '—'}</p></div>
-      <div class="card"><h3>Recent sessions</h3>${sess.length ? sess.map(s => `<div class="spread small"><span>${new Date(s.t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${esc(s.c)}</span><span>${s.v.n} questions · ${Math.round(s.v.acc * 100)}%</span></div>`).join('') : '<p class="muted">None yet.</p>'}</div>`);
+      <div class="card"><h3>Personal bests</h3><p>Debugging race: ${m.races.debug != null ? esc(m.races.debug) + ' s' : '—'} · Binary blitz: ${esc(m.races['blitz:binary'] ?? '—')} · Cipher blitz: ${esc(m.races['blitz:cipher'] ?? '—')} · Logic blitz: ${esc(m.races['blitz:logic'] ?? '—')}</p></div>
+      <div class="card"><h3>Recent sessions</h3>${sess.length ? sess.map(s => `<div class="spread small"><span>${new Date(s.t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${esc(s.c)}</span><span>${num(s.v && s.v.n)} questions · ${Math.round(num(s.v && s.v.acc) * 100)}%</span></div>`).join('') : '<p class="muted">None yet.</p>'}</div>`);
   }
 
   // ---------- Settings ----------
@@ -4806,11 +4888,11 @@ window.REF = {
 // Router, navigation and start-up.
 (function () {
   const { $, ICONS } = window.UI, V = window.VIEWS;
-  const NAV = [['today', 'Today', 'today'], ['learn', 'Learn', 'learn'], ['p1', 'Paper 1', 'p1'], ['p2', 'Paper 2', 'p2'], ['tracker', 'Spec tracker', 'tracker'], ['freq', 'Exam frequency', 'freq'], ['progress', 'Progress', 'progress'], ['settings', 'Settings', 'settings']];
+  const NAV = [['today', 'Today', 'today'], ['learn', 'Learn Python', 'learn'], ['p1', 'Paper 1', 'p1'], ['p2', 'Paper 2', 'p2'], ['tracker', 'Spec tracker', 'tracker'], ['freq', 'Exam frequency', 'freq'], ['progress', 'Progress', 'progress'], ['settings', 'Settings', 'settings']];
   const BOTTOM = [['today', 'Today'], ['learn', 'Learn'], ['p1', 'Paper 1'], ['p2', 'Paper 2'], ['more', 'More']];
   const SECTION = { join: 'settings', lesson: 'learn', concept: 'tracker', topic: 'p1', code: 'p2', codeitem: 'p2', lab: 'p2', labtask: 'p2', scratch: 'p2', pseudo: 'p2', race: 'today', blitz: 'today', surprise: 'today', go: 'today', play: 'today' };
-  function nav(active) {
-    const sec = SECTION[active] || active;
+  function nav(active, sec) {
+    sec = sec || SECTION[active] || active;
     $('#side').innerHTML = '<div class="brand">' + window.UI.mascot('happy', 44) + '<span>CS with Pip<small>Edexcel GCSE 1CP2</small></span></div>' + NAV.map(([h, t, i], k) => (k === 4 ? '<div class="sep"></div>' : '') + `<a href="#/${h}" class="${sec === h ? 'on' : ''}" ${sec === h ? 'aria-current="page"' : ''}>${ICONS[i]}${t}</a>`).join('');
     const moreSet = ['tracker', 'freq', 'progress', 'settings', 'more', 'report'];
     $('#bnav').innerHTML = BOTTOM.map(([h, t]) => { const on = sec === h || (h === 'more' && moreSet.includes(sec)); return `<a href="#/${h}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${ICONS[h] || ICONS.more}<span>${t}</span></a>`; }).join('');
@@ -4848,7 +4930,9 @@ window.REF = {
     const r = parts[0];
     // leaving a running session: the player shows a summary if anything was answered
     if (r !== 'play' && window.PLAYER.current() && !window.PLAYER.current().ended) { const p = window.PLAYER.current(); if (p.results.length === 0) { /* nothing to save */ } }
-    nav(r);
+    // a lesson belongs to Learn (Python) or Paper 1, depending on its track
+    const les = r === 'lesson' && window.ENGINE.LESSONS.find(l => l.id === parts[1]);
+    nav(r, les && les.track === 'P1' ? 'p1' : null);
     document.body.classList.toggle('playing', r === 'play' && !!window.PLAYER.current());
     const map = {
       today: V.today, go: V.go, learn: V.learn, lesson: () => V.lesson(parts[1]), concept: () => V.concept(parts[1]), p1: V.paper1, p2: V.paper2,
@@ -4870,7 +4954,7 @@ window.REF = {
   route();
   // re-render passive screens when synced data arrives from another device
   let t = null;
-  window.STORE.on(() => { clearTimeout(t); t = setTimeout(() => { const r = (unplain(location.hash) || 'today').split(/[/?]/)[0]; if (['today', 'tracker', 'progress', 'learn'].includes(r)) route(); }, 400); });
+  window.STORE.on(() => { clearTimeout(t); t = setTimeout(() => { const r = (unplain(location.hash) || 'today').split(/[/?]/)[0]; if (['today', 'tracker', 'progress', 'learn', 'p1'].includes(r)) route(); }, 400); });
   // offline support where service workers are allowed (the standalone install); silently skipped elsewhere
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not allowed here */ }

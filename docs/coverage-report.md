@@ -12,7 +12,7 @@ Generated 2026-12-08 from the app's data files by `tests/coverage_report.js`.
 | Measure | Count | Notes |
 |---|---|---|
 | Specification statements | 66 | Every numbered statement in topics 1-6 of the specification. Checked against the PDF numbering. |
-| Statements taught (in at least one lesson) | 66 / 66 | 65 lessons in 11 units, including the 20 "Coding from zero" starter lessons. |
+| Statements taught (in at least one lesson) | 66 / 66 | 65 lessons in 14 units, including the 20 "Coding from zero" starter lessons. |
 | Coding from zero (beginner track) | 20 lessons, 128 steps | For someone who has never programmed: 37 read, 19 run, 23 predict, 16 mcq, 12 fill, 21 code. Every example, predicted output, gap answer and solution is run in CPython, and every lesson is walked through in the browser with the reference answers. Answers here do not count towards statement mastery. |
 | Statements with exercises (2 or more) | 66 / 66 | Smallest number of exercises on one statement: 2. |
 | Statements mastered | per learner | Mastery is earned by the learner in the app, never pre-set. At first launch it is 0 / 66. |
@@ -29,7 +29,7 @@ Generated 2026-12-08 from the app's data files by `tests/coverage_report.js`.
 - Python answers run in CPython (solutions pass tests, predicted outputs match real output): checked 187 python items, 0 problems
 - Question generators fuzzed 400 times each with independent re-checks: generators used by content: 27 defined: 33 OK
 - Spaced-repetition and mastery rules (simulated learners): engine checks passed
-- Browser tests at iPhone 13 and 1366x860 desktop sizes (Chromium): 0 failures of 71
+- Browser tests at iPhone 13 and 1366x860 desktop sizes (Chromium): 0 failures of 80
 - Every starter lesson walked through in the browser with the reference answers: walked 20 starter lessons: 72 graded steps, 19 run steps, 0 problems
 
 ## What is outstanding or not claimed

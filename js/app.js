@@ -1,11 +1,11 @@
 // Router, navigation and start-up.
 (function () {
   const { $, ICONS } = window.UI, V = window.VIEWS;
-  const NAV = [['today', 'Today', 'today'], ['learn', 'Learn', 'learn'], ['p1', 'Paper 1', 'p1'], ['p2', 'Paper 2', 'p2'], ['tracker', 'Spec tracker', 'tracker'], ['freq', 'Exam frequency', 'freq'], ['progress', 'Progress', 'progress'], ['settings', 'Settings', 'settings']];
+  const NAV = [['today', 'Today', 'today'], ['learn', 'Learn Python', 'learn'], ['p1', 'Paper 1', 'p1'], ['p2', 'Paper 2', 'p2'], ['tracker', 'Spec tracker', 'tracker'], ['freq', 'Exam frequency', 'freq'], ['progress', 'Progress', 'progress'], ['settings', 'Settings', 'settings']];
   const BOTTOM = [['today', 'Today'], ['learn', 'Learn'], ['p1', 'Paper 1'], ['p2', 'Paper 2'], ['more', 'More']];
   const SECTION = { join: 'settings', lesson: 'learn', concept: 'tracker', topic: 'p1', code: 'p2', codeitem: 'p2', lab: 'p2', labtask: 'p2', scratch: 'p2', pseudo: 'p2', race: 'today', blitz: 'today', surprise: 'today', go: 'today', play: 'today' };
-  function nav(active) {
-    const sec = SECTION[active] || active;
+  function nav(active, sec) {
+    sec = sec || SECTION[active] || active;
     $('#side').innerHTML = '<div class="brand">' + window.UI.mascot('happy', 44) + '<span>CS with Pip<small>Edexcel GCSE 1CP2</small></span></div>' + NAV.map(([h, t, i], k) => (k === 4 ? '<div class="sep"></div>' : '') + `<a href="#/${h}" class="${sec === h ? 'on' : ''}" ${sec === h ? 'aria-current="page"' : ''}>${ICONS[i]}${t}</a>`).join('');
     const moreSet = ['tracker', 'freq', 'progress', 'settings', 'more', 'report'];
     $('#bnav').innerHTML = BOTTOM.map(([h, t]) => { const on = sec === h || (h === 'more' && moreSet.includes(sec)); return `<a href="#/${h}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${ICONS[h] || ICONS.more}<span>${t}</span></a>`; }).join('');
@@ -43,7 +43,9 @@
     const r = parts[0];
     // leaving a running session: the player shows a summary if anything was answered
     if (r !== 'play' && window.PLAYER.current() && !window.PLAYER.current().ended) { const p = window.PLAYER.current(); if (p.results.length === 0) { /* nothing to save */ } }
-    nav(r);
+    // a lesson belongs to Learn (Python) or Paper 1, depending on its track
+    const les = r === 'lesson' && window.ENGINE.LESSONS.find(l => l.id === parts[1]);
+    nav(r, les && les.track === 'P1' ? 'p1' : null);
     document.body.classList.toggle('playing', r === 'play' && !!window.PLAYER.current());
     const map = {
       today: V.today, go: V.go, learn: V.learn, lesson: () => V.lesson(parts[1]), concept: () => V.concept(parts[1]), p1: V.paper1, p2: V.paper2,
@@ -65,7 +67,7 @@
   route();
   // re-render passive screens when synced data arrives from another device
   let t = null;
-  window.STORE.on(() => { clearTimeout(t); t = setTimeout(() => { const r = (unplain(location.hash) || 'today').split(/[/?]/)[0]; if (['today', 'tracker', 'progress', 'learn'].includes(r)) route(); }, 400); });
+  window.STORE.on(() => { clearTimeout(t); t = setTimeout(() => { const r = (unplain(location.hash) || 'today').split(/[/?]/)[0]; if (['today', 'tracker', 'progress', 'learn', 'p1'].includes(r)) route(); }, 400); });
   // offline support where service workers are allowed (the standalone install); silently skipped elsewhere
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not allowed here */ }

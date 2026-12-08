@@ -10,7 +10,7 @@
   function load() {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (raw) { S.dev = raw.dev; S.events = raw.events || []; Object.assign(S.settings, raw.settings || {}); seq = raw.seq || 0; }
+      if (raw) { S.dev = typeof raw.dev === 'string' ? raw.dev : ''; S.events = (raw.events || []).filter(validEvent); Object.assign(S.settings, cleanSettings(raw.settings)); seq = raw.seq || 0; }
     } catch (e) { console.warn('progress load failed', e); }
     if (!S.dev) S.dev = 'd' + rid();
     S.events.sort((a, b) => a.t - b.t); S.byId = new Set(S.events.map(e => e.i));
@@ -32,9 +32,36 @@
     S.events.push(e); S.byId.add(e.i); saveLocal(); SYNC.queue(e); emit();
     return e;
   }
+  // Events and settings from other devices, sync codes and backup files are untrusted: anyone with a sync code
+  // can write to it. Only known event types with the expected field types are merged, and settings are whitelisted.
+  const TYPES = new Set(['a', 'study', 'lesson', 'race', 'sess']);
+  const fin = v => typeof v === 'number' && isFinite(v);
+  const optStr = v => v == null || (typeof v === 'string' && v.length <= 200);
+  const optNum = v => v == null || fin(v);
+  const optFlag = v => v == null || typeof v === 'boolean' || fin(v);
+  function validEvent(e) {
+    if (!e || typeof e !== 'object' || typeof e.i !== 'string' || !e.i || e.i.length > 80 || !fin(e.t) || !TYPES.has(e.y)) return false;
+    if (!optStr(e.c) || !optStr(e.s) || !optStr(e.k) || !optStr(e.m) || !optNum(e.o) || !optNum(e.d) || !optFlag(e.h) || !optFlag(e.x) || !optFlag(e.f)) return false;
+    if (e.r != null && !(Array.isArray(e.r) && e.r.every(x => typeof x === 'string'))) return false;
+    if (e.y === 'race') return typeof e.c === 'string' && fin(e.v);
+    if (e.y === 'sess') return !!e.v && typeof e.v === 'object' && fin(e.v.n) && fin(e.v.acc) && optNum(e.v.min);
+    return e.v == null || typeof e.v === 'string' || fin(e.v);
+  }
+  const SETTINGS = {
+    theme: v => ['auto', 'light', 'dark'].includes(v), minutes: v => [5, 10, 20, 30].includes(v), focus: v => ['balanced', 'P1', 'P2'].includes(v),
+    xpGoal: v => [10, 20, 30, 50].includes(v), level: v => ['zero', 'some', 'py'].includes(v), skipZero: v => typeof v === 'boolean',
+    sound: v => typeof v === 'boolean', onboarded: v => typeof v === 'boolean', examDate: v => v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)), updated: fin
+  };
+  const SKEW = 5 * 60e3; // a device clock may run a little fast, but a far-future 'updated' must not win forever
+  function cleanSettings(s) {
+    const o = {}; if (!s || typeof s !== 'object') return o;
+    for (const k in SETTINGS) if (Object.prototype.hasOwnProperty.call(s, k) && SETTINGS[k](s[k])) o[k] = s[k];
+    if (o.updated != null) o.updated = Math.min(o.updated, Date.now() + SKEW);
+    return o;
+  }
   function merge(list) {
     let n = 0;
-    for (const e of list || []) if (e && e.i && typeof e.t === 'number' && !S.byId.has(e.i)) { S.events.push(e); S.byId.add(e.i); n++; }
+    for (const e of list || []) if (validEvent(e) && !S.byId.has(e.i)) { S.events.push(e); S.byId.add(e.i); n++; }
     if (n) { S.events.sort((a, b) => a.t - b.t); saveLocal(); emit(); }
     return n;
   }
@@ -69,7 +96,7 @@
             // v:1 documents belong to the old 4CP0 version of this app (different statement numbers): ignore them
             if (d.id !== SET_DOC && b.v !== 2) continue;
             if (Array.isArray(b.e)) { const l = b.e.map(unpack); l.forEach(x => this.cloud.add(x.i)); merge(l); }
-            if (d.id === SET_DOC && b.s && !loaded && b.s.updated > (S.settings.updated || 0)) { Object.assign(S.settings, b.s); saveLocal(); emit(); }
+            if (d.id === SET_DOC && b.s && !loaded) { const rs = cleanSettings(b.s); if ((rs.updated || 0) > (S.settings.updated || 0)) { Object.assign(S.settings, rs); saveLocal(); emit(); } }
           }
           if (!snap.metadata.fromCache) { clearTimeout(timeout); if (!loaded) { loaded = true; this.pushAll(); } S.sync.status = 'Synced across your devices'; S.sync.last = Date.now(); emit(); }
         }, err => { clearTimeout(timeout); S.sync.status = 'Sync stopped (' + err.code + '). Progress is still saved on this device.'; emit(); });
@@ -195,8 +222,8 @@
         const remote = d.e.map(unpack), ids = new Set(remote.map(x => x.i));
         this.added = merge(remote);
         let push = S.events.some(x => !ids.has(x.i));
-        const ru = (d.s && d.s.updated) || 0, lu = S.settings.updated || 0;
-        if (ru > lu) { Object.assign(S.settings, d.s); saveLocal(); emit(); } else if (lu > ru) push = true;
+        const rs = cleanSettings(d.s), ru = rs.updated || 0, lu = S.settings.updated || 0;
+        if (ru > lu) { Object.assign(S.settings, rs); saveLocal(); emit(); } else if (lu > ru) push = true;
         if (push) await this.req('PUT', this.base() + '/' + this.id, this.body());
         S.sync.status = 'Synced across your devices (sync code)'; S.sync.last = Date.now(); emit();
       } catch (e) {
@@ -217,5 +244,5 @@
   function unpack(a) { if (!Array.isArray(a)) return a; const e = {}; F.forEach((f, i) => { if (a[i] !== null && a[i] !== undefined) e[f] = a[i]; }); return e; }
   function month(t) { const d = new Date(t); return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0'); }
 
-  window.STORE = { S, load, add, merge, setSetting, exportJSON, importJSON, reset, on: f => S.listeners.push(f), SYNC, CODE, pack, unpack };
+  window.STORE = { S, validEvent, cleanSettings, load, add, merge, setSetting, exportJSON, importJSON, reset, on: f => S.listeners.push(f), SYNC, CODE, pack, unpack };
 })();
